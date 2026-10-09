@@ -61,19 +61,34 @@ struct PairDist {
 };
 
 // Neighbour bitsets and neighbour counts at squared radius r2.
+//
+// When \code{near_i}/\code{near_j} are supplied, every pair with squared
+// distance at most \code{near2} is appended to them as well.  Those are the
+// only pairs whose neighbourhoods can overlap, so callers that use the closed
+// form for disjoint pairs only need to look at this list.
 inline void build_bits(const PairDist& P, double r2, int W,
-                       std::vector<std::uint64_t>& B, std::vector<int>& m) {
+                       std::vector<std::uint64_t>& B, std::vector<int>& m,
+                       double near2 = -1.0,
+                       std::vector<int>* near_i = NULL,
+                       std::vector<int>* near_j = NULL) {
   const int N = P.N;
   std::fill(B.begin(), B.end(), static_cast<std::uint64_t>(0));
   std::fill(m.begin(), m.end(), 0);
+  if (near_i) near_i->clear();
+  if (near_j) near_j->clear();
   for (int i = 0; i < N - 1; ++i) {
     std::uint64_t* bi = &B[static_cast<std::size_t>(i) * W];
     for (int j = i + 1; j < N; ++j) {
-      if (P.d2[pidx(N, i, j)] <= r2) {
+      const double d2 = P.d2[pidx(N, i, j)];
+      if (d2 <= r2) {
         bi[j >> 6] |= (1ULL << (j & 63));
         B[static_cast<std::size_t>(j) * W + (i >> 6)] |= (1ULL << (i & 63));
         m[i]++;
         m[j]++;
+      }
+      if (near_i && d2 <= near2) {
+        near_i->push_back(i);
+        near_j->push_back(j);
       }
     }
   }
@@ -113,10 +128,15 @@ Moments moments_core(const PairDist& P, const NumericVector& radii,
                     (static_cast<double>(N) * (N - 1));
   const double n_over_N = static_cast<double>(n_i) / N;
   std::vector<double> EX(N);
+  // Pairs whose neighbourhoods can overlap (d <= 2r).  Only these need the
+  // bit-set intersection; all other pairs are handled in closed form.
+  std::vector<int> near_i, near_j;
 
   for (int k = 0; k < Rr; ++k) {
     double r2 = static_cast<double>(radii[k]) * static_cast<double>(radii[k]);
-    build_bits(P, r2, W, B, m);
+    const double r4 = 4.0 * r2;
+    build_bits(P, r2, W, B, m, covariance ? r4 : -1.0,
+               covariance ? &near_i : NULL, covariance ? &near_j : NULL);
 
     double mu = 0.0;
     for (int p = 0; p < N; ++p) {
@@ -130,31 +150,60 @@ Moments moments_core(const PairDist& P, const NumericVector& radii,
     for (int p = 0; p < N; ++p) vv += EX[p] * (1.0 - EX[p]);
 
     if (covariance) {
-      for (int p = 0; p < N - 1; ++p) {
-        const std::uint64_t* bp = &B[static_cast<std::size_t>(p) * W];
-        const int mp = m[p];
-        for (int q = p + 1; q < N; ++q) {
-          bool nb = ((bp[q >> 6] >> (q & 63)) & 1ULL) != 0ULL;
-          double Eb;
-          if (cross) {
-            const int mps = mp - (nb ? 1 : 0);
-            const int mqs = m[q] - (nb ? 1 : 0);
-            const std::uint64_t* bq = &B[static_cast<std::size_t>(q) * W];
-            int wc = 0;
-            for (int wi = 0; wi < W; ++wi) wc += popcount64(bp[wi] & bq[wi]);
-            const int un = mps + mqs - wc;
-            Eb = c2 * (1.0 - tget(T2, mps) - tget(T2, mqs) + tget(T2, un));
-          } else if (nb) {
-            Eb = c2;
-          } else {
-            const std::uint64_t* bq = &B[static_cast<std::size_t>(q) * W];
-            int wc = 0;
-            for (int wi = 0; wi < W; ++wi) wc += popcount64(bp[wi] & bq[wi]);
-            const int un = mp + m[q] - wc;
-            Eb = c2 * (1.0 - tget(T2, mp) - tget(T2, m[q]) + tget(T2, un));
-          }
-          vv += 2.0 * (Eb - EX[p] * EX[q]);
+      // Every pair is first scored with the disjoint-neighbourhood form, which
+      // depends only on (m_p, m_q) and is therefore available in closed form
+      // for the whole grid of pairs.  Pairs closer than 2r are then corrected
+      // with their exact intersection size.  This is algebraically identical to
+      // summing the pair terms one by one, but replaces ~N^2/2 bit-set
+      // intersections per radius with only the genuinely overlapping pairs.
+      const double npr = 0.5 * static_cast<double>(N) * (N - 1);
+      int mmax = 0;
+      for (int p = 0; p < N; ++p) if (m[p] > mmax) mmax = m[p];
+      std::vector<double> cnt(static_cast<std::size_t>(mmax) + 1, 0.0);
+      for (int p = 0; p < N; ++p) cnt[m[p]] += 1.0;
+      double sT = 0.0, diagT = 0.0;
+      for (int a = 0; a <= mmax; ++a) {
+        if (cnt[a] == 0.0) continue;
+        double row = 0.0;
+        for (int b = 0; b <= mmax; ++b) {
+          if (cnt[b] != 0.0) row += cnt[b] * tget(T2, a + b);
         }
+        sT += cnt[a] * row;
+      }
+      for (int a = 0; a <= mmax; ++a) {
+        if (cnt[a] != 0.0) diagT += cnt[a] * tget(T2, 2 * a);   // p == q only
+      }
+      const double sumT = 0.5 * (sT - diagT);          // sum_{p<q} T2(m_p+m_q)
+      double sumTp = 0.0, sEX = 0.0, sEX2 = 0.0;
+      for (int p = 0; p < N; ++p) {
+        sumTp += tget(T2, m[p]);
+        sEX += EX[p];
+        sEX2 += EX[p] * EX[p];
+      }
+      const double P2 = 0.5 * (sEX * sEX - sEX2);      // sum_{p<q} EX_p EX_q
+      vv += 2.0 * (c2 * (npr - static_cast<double>(N - 1) * sumTp + sumT) - P2);
+
+      const int npairs = static_cast<int>(near_i.size());
+      for (int t = 0; t < npairs; ++t) {
+        const int p = near_i[t], q = near_j[t];
+        const int mp = m[p], mq = m[q];
+        const std::uint64_t* bp = &B[static_cast<std::size_t>(p) * W];
+        const std::uint64_t* bq = &B[static_cast<std::size_t>(q) * W];
+        const bool nb = ((bp[q >> 6] >> (q & 63)) & 1ULL) != 0ULL;
+        const double Eb_far = c2 * (1.0 - tget(T2, mp) - tget(T2, mq) +
+                                    tget(T2, mp + mq));
+        double Eb;
+        if (!cross && nb) {
+          Eb = c2;                       // neighbour: both events hold always
+        } else {
+          int wc = 0;
+          for (int wi = 0; wi < W; ++wi) wc += popcount64(bp[wi] & bq[wi]);
+          const int mps = mp - (nb ? 1 : 0);
+          const int mqs = mq - (nb ? 1 : 0);
+          Eb = c2 * (1.0 - tget(T2, mps) - tget(T2, mqs) +
+                     tget(T2, mps + mqs - wc));
+        }
+        vv += 2.0 * (Eb - Eb_far);       // replace the closed form by the exact one
       }
     }
 

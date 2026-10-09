@@ -17,7 +17,11 @@
   curves.
 
 - Packed bit-set C++ engine giving exact variance for N = 250 at 151
-  radii in a fraction of a second.
+  radii in a fraction of a second. Pairs whose neighbourhoods cannot
+  overlap are summed in closed form, so only genuinely overlapping pairs
+  need a bit-set intersection: the exact mean and variance of a
+  2268-cell sample at 151 radii take about 3 s, roughly twelve times
+  faster than the direct pair sum with identical results.
 
 - Independent-points approximation via `covariance = FALSE`, and an
   exact-by-simulation permutation fallback

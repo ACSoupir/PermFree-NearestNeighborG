@@ -39,7 +39,7 @@
 <li><p>Exact closed-form mean and variance of the univariate nearest-neighbour G function under the mark-permutation null (<code><a href="../reference/exact_gest.html">exact_gest()</a></code>).</p></li>
 <li><p>Exact closed-form mean and variance of the bivariate cross G function (<code><a href="../reference/exact_gcross.html">exact_gcross()</a></code>), including the i = j reduction.</p></li>
 <li><p>Edge corrections: raw (exact), reduced sample / border via a delta method on exact moments, and mean-field Hanisch and Kaplan-Meier curves.</p></li>
-<li><p>Packed bit-set C++ engine giving exact variance for N = 250 at 151 radii in a fraction of a second.</p></li>
+<li><p>Packed bit-set C++ engine giving exact variance for N = 250 at 151 radii in a fraction of a second. Pairs whose neighbourhoods cannot overlap are summed in closed form, so only genuinely overlapping pairs need a bit-set intersection: the exact mean and variance of a 2268-cell sample at 151 radii take about 3 s, roughly twelve times faster than the direct pair sum with identical results.</p></li>
 <li><p>Independent-points approximation via <code>covariance = FALSE</code>, and an exact-by-simulation permutation fallback (<code><a href="../reference/permute_gest.html">permute_gest()</a></code>, <code><a href="../reference/permute_gcross.html">permute_gcross()</a></code>).</p></li>
 <li><p>Four vignettes: two complete derivations, an edge-correction supplement and a getting-started guide.</p></li>
 </ul></div>

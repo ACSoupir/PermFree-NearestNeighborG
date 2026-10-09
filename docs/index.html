@@ -176,6 +176,7 @@ exact_gcross(data, radii = radii, mark_col = "m", marks_i = "A",
 <div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="ex">tools/with-toolchain.sh</span> Rscript <span class="at">-e</span> <span class="st">'devtools::test()'</span></span>
 <span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="ex">tools/with-toolchain.sh</span> R CMD check <span class="at">--no-manual</span> permfreeG_0.1.0.tar.gz</span></code></pre></div>
 <p>The full test suite runs in about two seconds, and every test carries a hard time budget (see <code>tests/testthat/helper-enumeration.R</code>). The closed forms are verified against exhaustive enumeration to machine precision.</p>
+<p>The pkgdown site is built locally and committed under <code>docs/</code>, which GitHub Pages serves directly (source: branch <code>dev</code>, folder <code>/docs</code>); there is no deployment workflow to maintain. Rebuild it with <code><a href="https://pkgdown.r-lib.org/reference/build_site.html" class="external-link">pkgdown::build_site()</a></code>.</p>
 </div>
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>

@@ -229,7 +229,7 @@ max_var_err  <- max(abs(res$csr_var -
                         apply(Gsim, 2, function(z) mean((z - mean(z))^2))))
 c(max_mean_error = max_mean_err, max_variance_error = max_var_err)
 #>     max_mean_error max_variance_error 
-#>       5.551115e-16       8.743006e-16
+#>       5.551115e-16       8.326673e-16
 ```
 
 Both errors are at the level of floating-point round-off, confirming

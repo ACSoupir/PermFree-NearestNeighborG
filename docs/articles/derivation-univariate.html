@@ -301,7 +301,7 @@ known.</p>
 <span>                        <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">Gsim</span>, <span class="fl">2</span>, <span class="kw">function</span><span class="op">(</span><span class="va">z</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="op">(</span><span class="va">z</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">z</span><span class="op">)</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>max_mean_error <span class="op">=</span> <span class="va">max_mean_err</span>, max_variance_error <span class="op">=</span> <span class="va">max_var_err</span><span class="op">)</span></span>
 <span><span class="co">#&gt;     max_mean_error max_variance_error </span></span>
-<span><span class="co">#&gt;       5.551115e-16       8.743006e-16</span></span></code></pre></div>
+<span><span class="co">#&gt;       5.551115e-16       8.326673e-16</span></span></code></pre></div>
 <p>Both errors are at the level of floating-point round-off, confirming
 that Theorems 1 and 2 reproduce the permutation distribution
 exactly.</p>
