@@ -10,6 +10,11 @@ supplement “Edge corrections”, and
 [`permute_gcross()`](https://acsoupir.github.io/PermFree-NearestNeighborG/reference/permute_gcross.md)
 gives a simulation-based reference.
 
+Theorems are numbered consecutively across the derivation vignettes:
+Theorems 1–2 (univariate, uncorrected), 3–4 (bivariate, uncorrected),
+5–6 (univariate reduced sample) and 7 (this vignette). Lemmas are
+numbered within each vignette.
+
 ## 1. Null model and statistic
 
 Let X = \\x_1, \dots, x_N\\ be fixed locations in a window W with
@@ -86,7 +91,7 @@ Write f(R, B, m) for this quantity (with f = 1 when m = 0 or R = 0).
 
 ## 4. The theorem
 
-**Theorem 6 (exact conditional mean).** With m = n_i - 1, P(Y \> 0) =
+**Theorem 7 (exact conditional mean).** With m = n_i - 1, P(Y \> 0) =
 1 - \binom{N - u}{n_i} / \binom{N}{n_i} and
 
 \mu(r) = \frac{1}{P(Y \> 0)} \frac{n_i}{N} \sum\_{p \in U} \Bigl\[ f(u -
@@ -98,6 +103,14 @@ the hypergeometric probability
 
 h_p(J) = \frac{\binom{u - 1 - c_p}{J}\binom{N - u - a_p + c_p}{n_j - J}}
 {\binom{N - 1 - a_p}{n_j}} .
+
+Only J with h_p(J) \> 0 contribute. For those, n_j - J \le N - u - a_p +
+c_p \le N - u, so the second argument B = N - n_j - u + J of the inner f
+is never negative. Terms with a negative B have weight zero and are
+skipped, not evaluated. The implementation sums over \max(0,\\ n_j -
+(N - u - a_p + c_p)) \le J \le \min(n_j,\\ u - 1 - c_p), which is
+exactly this range, and its log-binomial helper returns zero for a
+negative argument.
 
 *Proof.* Because Z/Y is 0 times an indicator off \\Y\>0\\ and every
 summand of Z forces Y \ge 1,

@@ -15,6 +15,11 @@ is a random hypergeometric count, the selected points are split into two
 independent uniform subsets, and the moments are finite sums over the
 possible values of `Y`. Section 7 makes this relation precise.
 
+Theorems are numbered consecutively across the derivation vignettes:
+Theorems 1–2 (univariate, uncorrected), 3–4 (bivariate, uncorrected),
+5–6 (univariate reduced sample, this vignette) and 7 (bivariate reduced
+sample). Lemmas are numbered within each vignette.
+
 The exact mean of the bivariate (Gcross) reduced-sample correction is
 proved in the companion vignette “Derivation: exact mean of the
 bivariate reduced-sample cross G”; its variance is still the
@@ -272,7 +277,7 @@ approximate.
 
 ## 6. Exact conditional mean and variance
 
-**Theorem 1 (conditional mean).**
+**Theorem 5 (conditional mean).**
 
 \mathbb{E}\bigl\[G\_{\mathrm{rs}}(r) \mid Y \> 0\bigr\] =
 \frac{S_1}{P\_{\mathrm{pos}}}, \qquad S_1 = \sum\_{k \ge 1} P_k\\
@@ -287,7 +292,7 @@ Lemma 5,
 
 since `R = Z/Y = Z/k` on `\{Y = k\}`. `\square`
 
-**Theorem 2 (conditional variance).** Define
+**Theorem 6 (conditional variance).** Define
 
 \begin{aligned} S\_{2a} &= \sum\_{k \ge 1} P_k\\ \frac{D(k)}{k^2}, & E_1
 &= \sum\_{k \ge 1} P_k\\ \frac{1}{k},\\ S\_{2b} &= \sum\_{k \ge 1} P_k\\
@@ -303,6 +308,10 @@ Then
 \mid Y \> 0\bigr) = \frac{S_2}{P\_{\mathrm{pos}}} -
 \left(\frac{S_1}{P\_{\mathrm{pos}}}\right)^2 .
 
+Theorem 6 requires the neighbour relation to be symmetric,
+`q \in A_p \iff p \in A_q`: the e = 1 case and Lemma 6 use it. This
+holds for Euclidean distance. Theorem 5 needs only `p \notin A_p`.
+
 *Proof.* On `\{Y = k\}`, `R^2 = Z^2/k^2`. By Lemma 7 and
 `\rho(k)/k^2 = (k-1)\big/\!\left[ k\, s_u(s_u-1) \right]`,
 
@@ -313,7 +322,7 @@ Then
 Expanding `B(k)` and using
 `\sum_{k \ge 1} P_k (k-1)/k = P_{\mathrm{pos}} - E_1` gives the
 expression for `S_2`. Dividing by `P_{\mathrm{pos}}` and subtracting the
-square of the conditional mean of Theorem 1 gives the variance.
+square of the conditional mean of Theorem 5 gives the variance.
 `\square`
 
 **Edge cases.** If `s_u < 2` or `n < 2` then `\rho(k) = 0` for every
@@ -341,8 +350,8 @@ with `m_p = a_p` the total number of neighbours of `p`, and
 neighbour: exactly the uncorrected statistic. The pair kernel likewise
 carries the same inclusion-exclusion structure as Lemma 3 of the
 uncorrected derivation, with `X_{pq} = m_p + m_q - w_{pq}` and
-`Y_{pq} = 0`, and Theorems 1 and 2 reduce to the closed form proved in
-the companion vignette.
+`Y_{pq} = 0`, and Theorems 5 and 6 reduce to Theorems 1 and 2, the
+closed form proved in the companion vignette.
 
 When part of the pattern is censored (`C > 0`), two changes happen at
 once and explain the structural difference from the uncorrected
@@ -367,7 +376,7 @@ probability, is different.
 
 ## 8. Computational evaluation
 
-The formulas of Theorems 1 and 2 are finite sums of ratios of binomial
+The formulas of Theorems 5 and 6 are finite sums of ratios of binomial
 coefficients. Nothing is enumerated and no distribution is simulated:
 the `P_k` are known analytically, the `D(k)` and `A(k)` are sums over
 the `(a_p, c_p)` histogram (and, for `A`, over each location), and
@@ -381,7 +390,7 @@ enumeration to about `10^{-15}` relative.
 
 ## 9. Numerical illustration
 
-The following small example checks Theorems 1 and 2 against *exhaustive
+The following small example checks Theorems 5 and 6 against *exhaustive
 enumeration* of all marked subsets. An explicit square window is
 supplied so that every interior location has a positive boundary
 distance.

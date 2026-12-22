@@ -1,4 +1,6 @@
 import PermFreeG
+import PermFreeG.ReducedSampleCross
+import PermFreeG.Vignette
 
 open PermFreeG
 
@@ -8,6 +10,14 @@ open PermFreeG
 #print axioms PermFreeG.variance_G
 #print axioms PermFreeG.expected_Gcross
 #print axioms PermFreeG.variance_Gcross
+#print axioms PermFreeG.rs_expected_G
+#print axioms PermFreeG.rs_second_moment_G
+#print axioms PermFreeG.rs_variance_G
+#print axioms PermFreeG.rs_expected_Gcross
+#print axioms PermFreeG.rs_expected_G_vignette
+#print axioms PermFreeG.rs_second_moment_G_vignette
+#print axioms PermFreeG.rs_variance_G_vignette
+#print axioms PermFreeG.rs_expected_Gcross_vignette
 
 /-! ## Signatures and preconditions -/
 
@@ -15,6 +25,14 @@ open PermFreeG
 #check @PermFreeG.variance_G
 #check @PermFreeG.expected_Gcross
 #check @PermFreeG.variance_Gcross
+#check @PermFreeG.rs_expected_G
+#check @PermFreeG.rs_second_moment_G
+#check @PermFreeG.rs_variance_G
+#check @PermFreeG.rs_expected_Gcross
+#check @PermFreeG.rs_expected_G_vignette
+#check @PermFreeG.rs_second_moment_G_vignette
+#check @PermFreeG.rs_variance_G_vignette
+#check @PermFreeG.rs_expected_Gcross_vignette
 
 /-! ## Pair-kernel formula -/
 
@@ -106,3 +124,64 @@ example :
     (by norm_num) (by norm_num)
 
 end Boundary
+
+/-! ## Reduced-sample notation -/
+
+section ReducedSampleNotation
+
+variable {α : Type*} [Fintype α] [DecidableEq α]
+
+/-- Theorem 7 writes `N - u - a_p + c_p`; the Lean statement uses
+`N - u - |A_p \ U|`.  They agree because `a_p = c_p + |A_p \ U|`. -/
+example (A : α → Finset α) (U : Finset α) (p : α) :
+    (A p).card = (A p ∩ U).card + (A p \ U).card := by
+  have h := Finset.card_sdiff_add_card_inter (A p) U
+  omega
+
+/-- The inner `B = N - n_j - u + J` of Theorem 7 is written `(N - u) - (n_j - J)` in
+natural numbers; it equals the integer `N - n_j - u + J` on every `J` with a
+nonzero weight (`J ≤ n_j`, `n_j - J ≤ N - u`).  The literal natural-number
+expression `N - n_j - u + J` would truncate wrongly when `N - n_j < u`. -/
+example (N u nj J : ℕ) (hJ : J ≤ nj) (h : nj - J ≤ N - u) (hu : u ≤ N) :
+    ((N - u - (nj - J) : ℕ) : ℤ) = (N : ℤ) - nj - u + J := by omega
+
+end ReducedSampleNotation
+
+/-! ## Reduced-sample boundary cases -/
+
+section ReducedSampleBoundary
+
+/-- Theorem 5 with no censoring (`U = univ`), `n = 2`, `N = 3`. -/
+example :
+    condAvgPos (Finset.univ : Finset (Fin 3)) 2 (Grs (fun _ => (∅ : Finset (Fin 3))) Finset.univ)
+      = S1rs (fun _ => (∅ : Finset (Fin 3))) Finset.univ 2 / Ppos (Finset.univ : Finset (Fin 3)) 2 :=
+  rs_expected_G _ (fun _ => by simp) _ 2 (by norm_num)
+
+/-- Theorem 6 with every location censored (`U = ∅`), `n = 2`, `N = 3`. -/
+example :
+    condVarPos (∅ : Finset (Fin 3)) 2 (Grs (fun _ => (∅ : Finset (Fin 3))) ∅)
+      = S2rs (fun _ => (∅ : Finset (Fin 3))) ∅ 2 / Ppos (∅ : Finset (Fin 3)) 2
+        - (S1rs (fun _ => (∅ : Finset (Fin 3))) ∅ 2 / Ppos (∅ : Finset (Fin 3)) 2) ^ 2 :=
+  rs_variance_G _ (fun _ => by simp) (fun p q h => by simp at h) _ 2 (by norm_num)
+
+/-- Theorem 7 at `n_i = 1`, `n_j = 1`, `N = 2`. -/
+example :
+    condAvgPosCross (Finset.univ : Finset (Fin 2)) 1 1 (Gcr (fun _ => (∅ : Finset (Fin 2))) Finset.univ)
+      = muCross (fun _ => (∅ : Finset (Fin 2))) Finset.univ 1 1 :=
+  rs_expected_Gcross _ (fun _ => by simp) _ 1 1 (by norm_num) (by norm_num)
+
+/-- Theorem 6 in vignette notation (pairs `p < q` in `Fin 3`), no censoring. -/
+example :
+    condVarPos (Finset.univ : Finset (Fin 3)) 2 (Grs (fun _ => (∅ : Finset (Fin 3))) Finset.univ)
+      = S2V (fun _ => (∅ : Finset (Fin 3))) Finset.univ 2 / Ppos (Finset.univ : Finset (Fin 3)) 2
+        - (S1V (fun _ => (∅ : Finset (Fin 3))) Finset.univ 2
+            / Ppos (Finset.univ : Finset (Fin 3)) 2) ^ 2 :=
+  rs_variance_G_vignette _ (fun _ => by simp) (fun p q h => by simp at h) _ 2 (by norm_num)
+
+/-- Theorem 7 in vignette notation at `n_i = 1`, `n_j = 1`, `N = 2`. -/
+example :
+    condAvgPosCross (Finset.univ : Finset (Fin 2)) 1 1 (Gcr (fun _ => (∅ : Finset (Fin 2))) Finset.univ)
+      = muV (fun _ => (∅ : Finset (Fin 2))) Finset.univ 1 1 :=
+  rs_expected_Gcross_vignette _ (fun _ => by simp) _ 1 1 (by norm_num) (by norm_num)
+
+end ReducedSampleBoundary

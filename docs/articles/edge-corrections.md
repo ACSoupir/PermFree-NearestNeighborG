@@ -147,7 +147,7 @@ same statistic.
 **Bivariate Gcross.** The cross reduced-sample statistic uses type-i
 points in U_r as the denominator and type-j neighbours, so the pair
 structure is different. Its null mean E\[Z/Y \mid Y \> 0\] is exact
-(Theorem 6 of the vignette “Derivation: exact mean of the bivariate
+(Theorem 7 of the vignette “Derivation: exact mean of the bivariate
 reduced-sample cross G”) and costs about as much as the uncorrected
 mean; the variance is still the delta-method approximation built from
 exact moments of (Z, Y). The exact mean replaces the earlier ratio of
@@ -225,8 +225,8 @@ plug-in, so no closed-form variance is reported.
 | correction | null mean | null variance | status |
 |----|----|----|----|
 | none | exact (Theorem 1 / Theorem 3) | exact (Theorem 2 / Theorem 4) | fully exact |
-| rs, univariate Gest | exact conditional on Y \> 0 | exact conditional on Y \> 0 | fully exact (conditional); P(Y\>0) reported |
-| rs, bivariate Gcross | exact conditional on Y \> 0 | delta method from exact moments | exact mean, approximate variance; P(Y\>0) reported |
+| rs, univariate Gest | exact conditional on Y \> 0 (Theorem 5) | exact conditional on Y \> 0 (Theorem 6) | fully exact (conditional); P(Y\>0) reported |
+| rs, bivariate Gcross | exact conditional on Y \> 0 (Theorem 7) | delta method from exact moments | exact mean, approximate variance; P(Y\>0) reported |
 | han | plug-in of exact bin expectations | not available | mean-field; permutation for variance |
 | km | plug-in of exact bin expectations | not available | mean-field; permutation for variance |
 

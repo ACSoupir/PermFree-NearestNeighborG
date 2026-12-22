@@ -69,6 +69,10 @@ estimator being defined. This is the <code>csr_mean</code> column of
 covered here; the package still reports the delta-method approximation
 described in the supplement “Edge corrections”, and
 <code><a href="../reference/permute_gcross.html">permute_gcross()</a></code> gives a simulation-based reference.</p>
+<p>Theorems are numbered consecutively across the derivation vignettes:
+Theorems 1–2 (univariate, uncorrected), 3–4 (bivariate, uncorrected),
+5–6 (univariate reduced sample) and 7 (this vignette). Lemmas are
+numbered within each vignette.</p>
 <div class="section level2">
 <h2 id="null-model-and-statistic">1. Null model and statistic<a class="anchor" aria-label="anchor" href="#null-model-and-statistic"></a>
 </h2>
@@ -164,7 +168,7 @@ second form uses <span class="math inline">\binom{R+B+1}{m+1} =
 <div class="section level2">
 <h2 id="the-theorem">4. The theorem<a class="anchor" aria-label="anchor" href="#the-theorem"></a>
 </h2>
-<p><strong>Theorem 6 (exact conditional mean).</strong> With <span class="math inline">m = n_i - 1</span>, <span class="math inline">P(Y
+<p><strong>Theorem 7 (exact conditional mean).</strong> With <span class="math inline">m = n_i - 1</span>, <span class="math inline">P(Y
 &gt; 0) = 1 - \binom{N - u}{n_i} / \binom{N}{n_i}</span> and</p>
 <p><span class="math display">
 \mu(r) = \frac{1}{P(Y &gt; 0)} \frac{n_i}{N} \sum_{p \in U}
@@ -178,6 +182,13 @@ the hypergeometric probability</p>
 h_p(J) = \frac{\binom{u - 1 - c_p}{J}\binom{N - u - a_p + c_p}{n_j - J}}
 {\binom{N - 1 - a_p}{n_j}} .
 </span></p>
+<p>Only <span class="math inline">J</span> with <span class="math inline">h_p(J) &gt; 0</span> contribute. For those, <span class="math inline">n_j - J \le N - u - a_p + c_p \le N - u</span>, so
+the second argument <span class="math inline">B = N - n_j - u + J</span>
+of the inner <span class="math inline">f</span> is never negative. Terms
+with a negative <span class="math inline">B</span> have weight zero and
+are skipped, not evaluated. The implementation sums over <span class="math inline">\max(0,\, n_j - (N - u - a_p + c_p)) \le J \le
+\min(n_j,\, u - 1 - c_p)</span>, which is exactly this range, and its
+log-binomial helper returns zero for a negative argument.</p>
 <p><em>Proof.</em> Because <span class="math inline">Z/Y</span> is <span class="math inline">0</span> times an indicator off <span class="math inline">\{Y&gt;0\}</span> and every summand of <span class="math inline">Z</span> forces <span class="math inline">Y \ge
 1</span>,</p>
 <p><span class="math display">

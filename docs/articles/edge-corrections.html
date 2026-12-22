@@ -217,7 +217,7 @@ moments all refer to the same statistic.</p>
 uses type-i points in <span class="math inline">U_r</span> as the
 denominator and type-j neighbours, so the pair structure is different.
 Its null mean <span class="math inline">E[Z/Y \mid Y &gt; 0]</span> is
-exact (Theorem 6 of the vignette “Derivation: exact mean of the
+exact (Theorem 7 of the vignette “Derivation: exact mean of the
 bivariate reduced-sample cross G”) and costs about as much as the
 uncorrected mean; the variance is still the delta-method approximation
 built from exact moments of <span class="math inline">(Z, Y)</span>. The
@@ -321,15 +321,15 @@ is reported.</p>
 <tr class="even">
 <td>rs, univariate Gest</td>
 <td>exact conditional on <span class="math inline">Y &gt; 0</span>
-</td>
+(Theorem 5)</td>
 <td>exact conditional on <span class="math inline">Y &gt; 0</span>
-</td>
+(Theorem 6)</td>
 <td>fully exact (conditional); <span class="math inline">P(Y&gt;0)</span> reported</td>
 </tr>
 <tr class="odd">
 <td>rs, bivariate Gcross</td>
 <td>exact conditional on <span class="math inline">Y &gt; 0</span>
-</td>
+(Theorem 7)</td>
 <td>delta method from exact moments</td>
 <td>exact mean, approximate variance; <span class="math inline">P(Y&gt;0)</span> reported</td>
 </tr>

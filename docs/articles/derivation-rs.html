@@ -75,6 +75,10 @@ while here the denominator <code>Y</code> is a random hypergeometric
 count, the selected points are split into two independent uniform
 subsets, and the moments are finite sums over the possible values of
 <code>Y</code>. Section 7 makes this relation precise.</p>
+<p>Theorems are numbered consecutively across the derivation vignettes:
+Theorems 1–2 (univariate, uncorrected), 3–4 (bivariate, uncorrected),
+5–6 (univariate reduced sample, this vignette) and 7 (bivariate reduced
+sample). Lemmas are numbered within each vignette.</p>
 <p>The exact mean of the bivariate (Gcross) reduced-sample correction is
 proved in the companion vignette “Derivation: exact mean of the
 bivariate reduced-sample cross G”; its variance is still the
@@ -369,7 +373,7 @@ there are no remaining expectations to approximate.</p>
 <div class="section level2">
 <h2 id="exact-conditional-mean-and-variance">6. Exact conditional mean and variance<a class="anchor" aria-label="anchor" href="#exact-conditional-mean-and-variance"></a>
 </h2>
-<p><strong>Theorem 1 (conditional mean).</strong></p>
+<p><strong>Theorem 5 (conditional mean).</strong></p>
 <p><span class="math display">
 \mathbb{E}\bigl[G_{\mathrm{rs}}(r) \mid Y &gt; 0\bigr]
   = \frac{S_1}{P_{\mathrm{pos}}},
@@ -385,7 +389,7 @@ S_1 = \sum_{k \ge 1} P_k\, \frac{D(k)}{k} .
 </span></p>
 <p>since <code>R = Z/Y = Z/k</code> on <code>\{Y = k\}</code>.
 <code>\square</code></p>
-<p><strong>Theorem 2 (conditional variance).</strong> Define</p>
+<p><strong>Theorem 6 (conditional variance).</strong> Define</p>
 <p><span class="math display">
 \begin{aligned}
 S_{2a} &amp;= \sum_{k \ge 1} P_k\, \frac{D(k)}{k^2},
@@ -408,6 +412,10 @@ S_2 &amp;= S_{2a} + (P_{\mathrm{pos}} - E_1)
   = \frac{S_2}{P_{\mathrm{pos}}}
     - \left(\frac{S_1}{P_{\mathrm{pos}}}\right)^2 .
 </span></p>
+<p>Theorem 6 requires the neighbour relation to be symmetric,
+<code>q \in A_p \iff p \in A_q</code>: the e = 1 case and Lemma 6 use
+it. This holds for Euclidean distance. Theorem 5 needs only
+<code>p \notin A_p</code>.</p>
 <p><em>Proof.</em> On <code>\{Y = k\}</code>,
 <code>R^2 = Z^2/k^2</code>. By Lemma 7 and
 <code>\rho(k)/k^2 = (k-1)\big/\!\left[ k\, s_u(s_u-1) \right]</code>,</p>
@@ -420,7 +428,7 @@ S_2 &amp;= S_{2a} + (P_{\mathrm{pos}} - E_1)
 <code>\sum_{k \ge 1} P_k (k-1)/k = P_{\mathrm{pos}} - E_1</code> gives
 the expression for <code>S_2</code>. Dividing by
 <code>P_{\mathrm{pos}}</code> and subtracting the square of the
-conditional mean of Theorem 1 gives the variance.
+conditional mean of Theorem 5 gives the variance.
 <code>\square</code></p>
 <p><strong>Edge cases.</strong> If <code>s_u &lt; 2</code> or
 <code>n &lt; 2</code> then <code>\rho(k) = 0</code> for every admissible
@@ -453,8 +461,8 @@ V_p(n) = T_{N-1,\,n-1}(a_p) = T_{N-1,\,n-1}(m_p),
 uncorrected statistic. The pair kernel likewise carries the same
 inclusion-exclusion structure as Lemma 3 of the uncorrected derivation,
 with <code>X_{pq} = m_p + m_q - w_{pq}</code> and
-<code>Y_{pq} = 0</code>, and Theorems 1 and 2 reduce to the closed form
-proved in the companion vignette.</p>
+<code>Y_{pq} = 0</code>, and Theorems 5 and 6 reduce to Theorems 1 and
+2, the closed form proved in the companion vignette.</p>
 <p>When part of the pattern is censored (<code>C &gt; 0</code>), two
 changes happen at once and explain the structural difference from the
 uncorrected formulas:</p>
@@ -484,7 +492,7 @@ hence each pair probability, is different.</p>
 <div class="section level2">
 <h2 id="computational-evaluation">8. Computational evaluation<a class="anchor" aria-label="anchor" href="#computational-evaluation"></a>
 </h2>
-<p>The formulas of Theorems 1 and 2 are finite sums of ratios of
+<p>The formulas of Theorems 5 and 6 are finite sums of ratios of
 binomial coefficients. Nothing is enumerated and no distribution is
 simulated: the <code>P_k</code> are known analytically, the
 <code>D(k)</code> and <code>A(k)</code> are sums over the
@@ -501,7 +509,7 @@ relative.</p>
 <div class="section level2">
 <h2 id="numerical-illustration">9. Numerical illustration<a class="anchor" aria-label="anchor" href="#numerical-illustration"></a>
 </h2>
-<p>The following small example checks Theorems 1 and 2 against
+<p>The following small example checks Theorems 5 and 6 against
 <em>exhaustive enumeration</em> of all marked subsets. An explicit
 square window is supplied so that every interior location has a positive
 boundary distance.</p>
