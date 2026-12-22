@@ -8,8 +8,8 @@
 #' @param exact Logical; was the analytic result fully exact?
 #' @param N,n_i,n_j Point counts.
 #' @param statistic \code{"Gest"} or \code{"Gcross"}.
-#' @param ppos Optional vector \eqn{P(Y > 0)} for the univariate reduced-sample
-#'   correction.
+#' @param ppos Optional vector \eqn{P(Y > 0)} for the reduced-sample
+#'   correction (univariate and bivariate).
 #' @return An object of class \code{nnG}.
 #' @keywords internal
 new_nnG <- function(df, correction, method, exact, N,

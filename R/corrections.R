@@ -10,7 +10,7 @@
 #' @param cross Logical; bivariate Gcross?
 #' @param n_j Type-j set size when \code{cross = TRUE}.
 #' @return A list with numeric vectors \code{mean} and \code{var}
-#'   (\code{var} is \code{NA} for the mean-field han/km curves).  For univariate
+#'   (\code{var} is \code{NA} for the mean-field han/km curves).  For
 #'   \code{"rs"} the list also contains \code{ppos = P(Y > 0)}, the probability
 #'   that the reduced-sample denominator is positive.
 #' @keywords internal
@@ -32,9 +32,10 @@
     nj <- if (cross) as.integer(n_j) else -1L
     out <- rs_moments_cpp(x, y, bd, radii, n_i, nj)
     if (cross) {
-      # Bivariate reduced sample is still a first-order (delta method)
-      # approximation; no exact closed form is available for it.
-      return(list(mean = out$mean, var = out$var))
+      # Bivariate reduced sample: exact conditional mean E[Z/Y | Y > 0] and
+      # P(Y > 0); the variance remains the delta-method approximation.
+      ex <- rs_cross_exact_mean_cpp(x, y, bd, radii, n_i, nj)
+      return(list(mean = ex$mean, var = out$var, ppos = ex$ppos))
     }
     # Univariate reduced sample: exact moments of Z/Y conditional on Y > 0,
     # with ppos = P(Y > 0).

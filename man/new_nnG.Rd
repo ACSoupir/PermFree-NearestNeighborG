@@ -28,8 +28,8 @@ new_nnG(
 
 \item{statistic}{\code{"Gest"} or \code{"Gcross"}.}
 
-\item{ppos}{Optional vector \eqn{P(Y > 0)} for the univariate reduced-sample
-correction.}
+\item{ppos}{Optional vector \eqn{P(Y > 0)} for the reduced-sample
+correction (univariate and bivariate).}
 }
 \value{
 An object of class \code{nnG}.

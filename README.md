@@ -81,14 +81,16 @@ exact_gcross(data, radii = radii, mark_col = "m", marks_i = "A",
 |---|---|---|
 | `none` (raw) | exact | **exact** |
 | `rs` (border / reduced sample), univariate | exact conditional on `Y > 0` | **exact conditional on `Y > 0`** |
-| `rs`, bivariate Gcross | ratio of exact expectations | delta method from exact moments |
+| `rs`, bivariate Gcross | exact conditional on `Y > 0` | delta method from exact moments |
 | `han` (Hanisch) | mean-field using exact expected bin counts | not available; use `permute_gest()` |
 | `km` (Kaplan-Meier) | mean-field using exact expected bin counts | not available; use `permute_gest()` |
 
 The raw curve and the univariate reduced-sample curve are fully exact (the latter
 conditional on the estimator being defined, with `P(Y>0)` returned).  The
-bivariate reduced sample, Hanisch and Kaplan-Meier curves are labelled as
-approximate in the returned object, and their approximations are stated in the
+bivariate reduced-sample mean is exact as well, but its variance is a
+delta-method approximation.  The bivariate reduced-sample variance and the
+Hanisch and Kaplan-Meier curves are labelled as approximate in the returned
+object, and their approximations are stated in the
 edge-corrections vignette.
 
 For `correction = "rs"` the observed and permutation curves are evaluated from

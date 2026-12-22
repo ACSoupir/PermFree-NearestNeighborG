@@ -30,9 +30,10 @@ hypergeometric count, the selected points are split into two independent
 uniform subsets, and the moments are finite sums over the possible values of
 `Y`.  Section 7 makes this relation precise.
 
-The bivariate reduced-sample correction has no exact conditional closed form
-and is discussed, with its delta-method approximation, in the supplement
-"Edge corrections".
+The exact mean of the bivariate (Gcross) reduced-sample correction is proved
+in the companion vignette "Derivation: exact mean of the bivariate
+reduced-sample cross G"; its variance is still the delta-method approximation
+of the supplement "Edge corrections".
 
 ## 1. The null model, the border correction and the statistic
 

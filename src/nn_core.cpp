@@ -1656,3 +1656,160 @@ NumericVector rs_observed_cross_cpp(NumericVector x, NumericVector y,
   return Rcpp::wrap(out);
 }
 
+
+// ---------------------------------------------------------------------------
+// Exact mean of the bivariate reduced-sample estimator Z/Y given Y > 0.
+// See vignettes/derivation-rs-cross.Rmd for the derivation.
+// ---------------------------------------------------------------------------
+namespace {
+
+struct LogFact {
+  std::vector<double> lf;
+  explicit LogFact(int n) : lf(static_cast<std::size_t>(n) + 2) {
+    for (int i = 0; i <= n + 1; ++i) lf[static_cast<std::size_t>(i)] = std::lgamma(i + 1.0);
+  }
+  // log C(n, k); -inf when the coefficient is zero.
+  double lchoose(long long n, long long k) const {
+    if (k < 0 || n < 0 || k > n) return -std::numeric_limits<double>::infinity();
+    return lf[static_cast<std::size_t>(n)] - lf[static_cast<std::size_t>(k)] -
+           lf[static_cast<std::size_t>(n - k)];
+  }
+};
+
+// E[1 / (1 + K)] for K ~ Hypergeometric(R successes, B failures, m draws).
+// Closed form via C(R,k)/(k+1) = C(R+1,k+1)/(R+1) and Vandermonde:
+//   [C(R+B+1, m+1) - C(B, m+1)] / ((R+1) C(R+B, m)).
+inline double inv1p_hyper(long long R, long long B, long long m, const LogFact& L) {
+  if (m <= 0) return 1.0;
+  if (R <= 0) return 1.0;
+  const double lead = static_cast<double>(R + B + 1) /
+                      (static_cast<double>(m + 1) * static_cast<double>(R + 1));
+  const double lr = L.lchoose(B, m + 1) - L.lchoose(R + B + 1, m + 1);
+  const double tail = std::isfinite(lr) ? std::exp(lr) : 0.0;
+  return lead * (1.0 - tail);
+}
+
+}  // namespace
+
+//' Exact CSR mean of the bivariate reduced-sample cross G
+//'
+//' Under the disjoint label-permutation null returns
+//' \eqn{E[Z(r)/Y(r) \mid Y(r) > 0]} and \eqn{P(Y(r) > 0)}, where
+//' \eqn{Y} counts type-i points with \eqn{b_p > r} and \eqn{Z} those of them
+//' with a type-j point within distance \eqn{r}.
+//'
+//' @param x,y Coordinates of all N locations.
+//' @param bdist Boundary distance of every location.
+//' @param radii Radii.
+//' @param n_i,n_j Type-i and type-j set sizes.
+//' @return A list with \code{mean} and \code{ppos}.
+//' @keywords internal
+// [[Rcpp::export]]
+List rs_cross_exact_mean_cpp(NumericVector x, NumericVector y, NumericVector bdist,
+                             NumericVector radii, int n_i, int n_j) {
+  const std::vector<double> xs = Rcpp::as<std::vector<double> >(x);
+  const std::vector<double> ys = Rcpp::as<std::vector<double> >(y);
+  const std::vector<double> bd = Rcpp::as<std::vector<double> >(bdist);
+  const std::vector<double> rr = Rcpp::as<std::vector<double> >(radii);
+  const int N = static_cast<int>(xs.size());
+  const int Rr = static_cast<int>(rr.size());
+  if (static_cast<int>(bd.size()) != N) Rcpp::stop("'bdist' must have one value per point.");
+  if (n_i < 1 || n_j < 0 || n_i + n_j > N) Rcpp::stop("Invalid n_i / n_j.");
+  for (int k = 1; k < Rr; ++k) {
+    if (!(rr[static_cast<std::size_t>(k)] > rr[static_cast<std::size_t>(k - 1)]))
+      Rcpp::stop("'radii' must be strictly increasing.");
+  }
+  NumericVector mean(Rr, NA_REAL), ppos(Rr, 0.0);
+  if (Rr == 0) return List::create(_["mean"] = mean, _["ppos"] = ppos);
+
+  const LogFact L(N + 2);
+  std::vector<double> r2(static_cast<std::size_t>(Rr));
+  for (int k = 0; k < Rr; ++k) r2[static_cast<std::size_t>(k)] = rr[static_cast<std::size_t>(k)] * rr[static_cast<std::size_t>(k)];
+
+  // First grid index at which b_q <= r (so q is censored); Rr = never.
+  std::vector<int> kb(static_cast<std::size_t>(N));
+  std::vector<int> ucount(static_cast<std::size_t>(Rr), 0);  // u(r) = #{b_q > r}
+  for (int q = 0; q < N; ++q) {
+    const double b = bd[static_cast<std::size_t>(q)];
+    const int idx = static_cast<int>(std::lower_bound(rr.begin(), rr.end(), b) - rr.begin());
+    kb[static_cast<std::size_t>(q)] = idx;  // rr[idx] >= b  <=>  b <= r
+    for (int k = 0; k < idx; ++k) ++ucount[static_cast<std::size_t>(k)];
+  }
+
+  const double ni_over_N = static_cast<double>(n_i) / static_cast<double>(N);
+  const long long m = n_i - 1;
+  std::vector<double> acc(static_cast<std::size_t>(Rr), 0.0);
+  std::vector<int> hist_a(static_cast<std::size_t>(Rr) + 1), hist_c(static_cast<std::size_t>(Rr) + 1);
+  std::vector<double> pmf;
+
+  for (int p = 0; p < N; ++p) {
+    const int kp = kb[static_cast<std::size_t>(p)];
+    if (kp == 0) continue;  // p never survives
+    std::fill(hist_a.begin(), hist_a.end(), 0);
+    std::fill(hist_c.begin(), hist_c.end(), 0);
+    const double xp = xs[static_cast<std::size_t>(p)], yp = ys[static_cast<std::size_t>(p)];
+    for (int q = 0; q < N; ++q) {
+      if (q == p) continue;
+      const double dx = xs[static_cast<std::size_t>(q)] - xp, dy = ys[static_cast<std::size_t>(q)] - yp;
+      const double d2 = dx * dx + dy * dy;
+      const int kd = static_cast<int>(std::lower_bound(r2.begin(), r2.end(), d2) - r2.begin());
+      ++hist_a[static_cast<std::size_t>(kd)];
+      // censored neighbour: d2 <= r2 and b_q <= r
+      ++hist_c[static_cast<std::size_t>(std::max(kd, kb[static_cast<std::size_t>(q)]))];
+    }
+    long long a = 0, cens_nb = 0;
+    for (int k = 0; k < kp && k < Rr; ++k) {
+      a += hist_a[static_cast<std::size_t>(k)];
+      cens_nb += hist_c[static_cast<std::size_t>(k)];
+      if (a == 0) continue;  // no possible neighbour: contributes 0
+      const long long u = ucount[static_cast<std::size_t>(k)];  // includes p
+      const long long c11 = a - cens_nb;          // surviving neighbours
+      const long long c10 = (u - 1) - c11;        // surviving non-neighbours
+      const long long pop = (N - 1) - a;          // non-neighbours of p
+      const long long c00 = pop - c10;
+      const double E1 = inv1p_hyper(u - 1, N - u, m, L);
+      const double lP = L.lchoose(N - 1 - a, n_j) - L.lchoose(N - 1, n_j);
+      double PE2 = 0.0;
+      if (std::isfinite(lP)) {
+        // J ~ Hyper(c10, c00, n_j): number of type-j among surviving non-neighbours.
+        const long long jlo = std::max<long long>(0, n_j - c00);
+        const long long jhi = std::min<long long>(n_j, c10);
+        // Sum outward from the mode and stop once terms fall below 1e-18 of
+        // the total (the hypergeometric pmf is unimodal and the summand is
+        // bounded by 1), which keeps the sum exact to double precision.
+        const double lden = L.lchoose(pop, n_j);
+        long long mode = static_cast<long long>(
+            std::floor((static_cast<double>(n_j) + 1.0) * (static_cast<double>(c10) + 1.0) /
+                       (static_cast<double>(pop) + 2.0)));
+        mode = std::min(std::max(mode, jlo), jhi);
+        auto term = [&](long long J, double& w) {
+          w = std::exp(L.lchoose(c10, J) + L.lchoose(c00, n_j - J) - lden);
+          const long long R = (u - 1) - J;
+          const long long B = (N - 1 - n_j) - R;
+          return w * inv1p_hyper(R, B, m, L);
+        };
+        double E2 = 0.0, w = 0.0;
+        E2 += term(mode, w);
+        for (long long J = mode + 1; J <= jhi; ++J) {
+          E2 += term(J, w);
+          if (w < 1e-18) break;
+        }
+        for (long long J = mode - 1; J >= jlo; --J) {
+          E2 += term(J, w);
+          if (w < 1e-18) break;
+        }
+        PE2 = std::exp(lP) * E2;
+      }
+      acc[static_cast<std::size_t>(k)] += ni_over_N * (E1 - PE2);
+    }
+  }
+
+  for (int k = 0; k < Rr; ++k) {
+    const long long u = ucount[static_cast<std::size_t>(k)];
+    const double l0 = L.lchoose(N - u, n_i) - L.lchoose(N, n_i);
+    const double pp = 1.0 - (std::isfinite(l0) ? std::exp(l0) : 0.0);
+    ppos[k] = pp;
+    if (pp > 0) mean[k] = acc[static_cast<std::size_t>(k)] / pp;
+  }
+  return List::create(_["mean"] = mean, _["ppos"] = ppos);
+}

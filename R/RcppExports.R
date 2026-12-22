@@ -135,3 +135,20 @@ rs_observed_cross_cpp <- function(x, y, bdist, radii, idx_i, idx_j) {
     .Call(`_permfreeG_rs_observed_cross_cpp`, x, y, bdist, radii, idx_i, idx_j)
 }
 
+#' Exact CSR mean of the bivariate reduced-sample cross G
+#'
+#' Under the disjoint label-permutation null returns
+#' \eqn{E[Z(r)/Y(r) \mid Y(r) > 0]} and \eqn{P(Y(r) > 0)}, where
+#' \eqn{Y} counts type-i points with \eqn{b_p > r} and \eqn{Z} those of them
+#' with a type-j point within distance \eqn{r}.
+#'
+#' @param x,y Coordinates of all N locations.
+#' @param bdist Boundary distance of every location.
+#' @param radii Radii.
+#' @param n_i,n_j Type-i and type-j set sizes.
+#' @return A list with \code{mean} and \code{ppos}.
+#' @keywords internal
+rs_cross_exact_mean_cpp <- function(x, y, bdist, radii, n_i, n_j) {
+    .Call(`_permfreeG_rs_cross_exact_mean_cpp`, x, y, bdist, radii, n_i, n_j)
+}
+

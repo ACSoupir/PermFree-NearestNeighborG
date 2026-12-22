@@ -123,9 +123,12 @@ affects future parallel radius evaluation (reserved).</p></dd>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>For the univariate reduction (equal marks) the exact conditional
 reduced-sample moments of [exact_gest()] are used.  For a genuine bivariate
-cross the <code>correction = "rs"</code> option still uses the ratio-of-expectations
-mean and delta-method variance: no exact conditional closed form has been
-derived for the bivariate reduced sample.</p>
+cross with <code>correction = "rs"</code> the null mean
+\(E[Z/Y \mid Y &gt; 0]\) is exact (see the vignette "Derivation: exact mean
+of the bivariate reduced-sample cross G"), \(P(Y &gt; 0)\) is returned as
+<code>ppos</code>, and the variance is the delta-method approximation, so the
+object is marked <code>exact = FALSE</code>.  Use [permute_gcross()] when an exact
+(simulation-based) variance is needed.</p>
 <p>For <code>correction = "rs"</code> the observed and permutation curves are
 evaluated from the continuous cross reduced-sample definition: \(Y(r)\)
 is the number of type-i points with boundary distance exceeding \(r\),

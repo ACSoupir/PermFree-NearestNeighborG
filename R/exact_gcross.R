@@ -28,9 +28,12 @@
 #'
 #' For the univariate reduction (equal marks) the exact conditional
 #' reduced-sample moments of [exact_gest()] are used.  For a genuine bivariate
-#' cross the \code{correction = "rs"} option still uses the ratio-of-expectations
-#' mean and delta-method variance: no exact conditional closed form has been
-#' derived for the bivariate reduced sample.
+#' cross with \code{correction = "rs"} the null mean
+#' \eqn{E[Z/Y \mid Y > 0]} is exact (see the vignette "Derivation: exact mean
+#' of the bivariate reduced-sample cross G"), \eqn{P(Y > 0)} is returned as
+#' \code{ppos}, and the variance is the delta-method approximation, so the
+#' object is marked \code{exact = FALSE}.  Use [permute_gcross()] when an exact
+#' (simulation-based) variance is needed.
 #'
 #' For \code{correction = "rs"} the observed and permutation curves are
 #' evaluated from the continuous cross reduced-sample definition: \eqn{Y(r)}
@@ -116,5 +119,6 @@ exact_gcross <- function(data, radii = NULL, mark_col = NULL,
   new_nnG(df, correction = correction,
           method = if (cov_use) "exact" else method,
           exact = correction == "none" && cov_use,
-          N = N, n_i = n_i, n_j = n_j, statistic = "Gcross")
+          N = N, n_i = n_i, n_j = n_j, statistic = "Gcross",
+          ppos = mom$ppos)
 }

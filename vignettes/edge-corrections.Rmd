@@ -190,9 +190,12 @@ all refer to the same statistic.
 
 **Bivariate Gcross.**  The cross reduced-sample statistic uses type-i points in
 $U_r$ as the denominator and type-j neighbours, so the pair structure is
-different.  Its first two moments are still used through the earlier
-ratio-of-expectations mean and delta-method variance; no exact conditional
-closed form has been derived for that correction.
+different.  Its null mean $E[Z/Y \mid Y > 0]$ is exact (Theorem 6 of the vignette
+"Derivation: exact mean of the bivariate reduced-sample cross G") and costs
+about as much as the uncorrected mean; the variance is still the
+delta-method approximation built from exact moments of $(Z, Y)$.  The exact
+mean replaces the earlier ratio of expectations $E[Z]/E[Y]$, which is biased
+by $O(1/n_i)$.
 
 ## 4. Correction han (Hanisch)
 
@@ -303,13 +306,13 @@ closed-form variance is reported.
 |------------|-----------|---------------|--------|
 | none | exact (Theorem 1 / Theorem 3) | exact (Theorem 2 / Theorem 4) | fully exact |
 | rs, univariate Gest | exact conditional on $Y > 0$ | exact conditional on $Y > 0$ | fully exact (conditional); $P(Y>0)$ reported |
-| rs, bivariate Gcross | ratio of exact expectations | delta method from exact moments | approximate, bias $O(1/n)$ |
+| rs, bivariate Gcross | exact conditional on $Y > 0$ | delta method from exact moments | exact mean, approximate variance; $P(Y>0)$ reported |
 | han | plug-in of exact bin expectations | not available | mean-field; permutation for variance |
 | km | plug-in of exact bin expectations | not available | mean-field; permutation for variance |
 
 The package records this in the returned object: `exact` is `TRUE` for
 `correction = "none"` with `method = "exact"`, and for the univariate
-`correction = "rs"`; it is `FALSE` for bivariate `rs`, for
+`correction = "rs"`; it is `FALSE` for bivariate `rs` (whose variance is approximate), for
 `han`/`km`, and for `method = "approx"`.
 
 ## 7. Practical guidance

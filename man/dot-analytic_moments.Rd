@@ -31,7 +31,7 @@
 }
 \value{
 A list with numeric vectors \code{mean} and \code{var}
-  (\code{var} is \code{NA} for the mean-field han/km curves).  For univariate
+  (\code{var} is \code{NA} for the mean-field han/km curves).  For
   \code{"rs"} the list also contains \code{ppos = P(Y > 0)}, the probability
   that the reduced-sample denominator is positive.
 }
