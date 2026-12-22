@@ -28,8 +28,12 @@ spatstat default grid.}
 \item{marks_i, marks_j}{Mark levels defining the two types.  When they are
 equal the call is delegated to [exact_gest()] with \code{n = n_i}.}
 
-\item{correction}{Edge correction: "none" (exact), "rs" (border, delta
-method from exact moments), or the mean-field "han"/"km" curves.}
+\item{correction}{Edge correction: "none" (exact), "rs" (border; exact
+conditional moments of the reduced-sample estimator for univariate Gest),
+or the mean-field "han"/"km" curves.  For \code{"rs"} the observed and
+permutation curves use the continuous reduced-sample definition at the
+requested radii (a selected point contributes when its boundary distance
+exceeds \eqn{r}), not spatstat's histogram-binned \code{rs} column.}
 
 \item{nsim}{Number of permutations.}
 
@@ -38,11 +42,18 @@ affects future parallel radius evaluation (reserved).}
 }
 \value{
 A list with \code{mean}, \code{var}, \code{r}, \code{nsim} and
-  \code{correction}.
+  \code{correction}; for \code{correction = "rs"} it also contains
+  \code{ppos}, the fraction of replicates with a positive denominator.
 }
 \description{
 Exact-by-simulation reference: permute the mark labels among all locations,
-keeping the type counts fixed, and recompute \eqn{G_{ij}}.
+keeping the type counts fixed, and recompute \eqn{G_{ij}}.  For
+\code{correction = "rs"} the continuous cross reduced-sample statistic is
+used at every radius (a type-i point contributes when its boundary distance
+exceeds \eqn{r} and its cross nearest-neighbour distance is at most
+\eqn{r}), matching [exact_gcross()].  The moments are conditional on the
+denominator being positive, and \code{ppos} reports the fraction of
+replicates where it is.
 }
 \seealso{
 [exact_gcross()]

@@ -97,6 +97,37 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// rs_observed_uni_cpp
+NumericVector rs_observed_uni_cpp(NumericVector x, NumericVector y, NumericVector bdist, NumericVector radii, IntegerVector idx);
+RcppExport SEXP _permfreeG_rs_observed_uni_cpp(SEXP xSEXP, SEXP ySEXP, SEXP bdistSEXP, SEXP radiiSEXP, SEXP idxSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< NumericVector >::type x(xSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type y(ySEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type bdist(bdistSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type radii(radiiSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type idx(idxSEXP);
+    rcpp_result_gen = Rcpp::wrap(rs_observed_uni_cpp(x, y, bdist, radii, idx));
+    return rcpp_result_gen;
+END_RCPP
+}
+// rs_observed_cross_cpp
+NumericVector rs_observed_cross_cpp(NumericVector x, NumericVector y, NumericVector bdist, NumericVector radii, IntegerVector idx_i, IntegerVector idx_j);
+RcppExport SEXP _permfreeG_rs_observed_cross_cpp(SEXP xSEXP, SEXP ySEXP, SEXP bdistSEXP, SEXP radiiSEXP, SEXP idx_iSEXP, SEXP idx_jSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< NumericVector >::type x(xSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type y(ySEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type bdist(bdistSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type radii(radiiSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type idx_i(idx_iSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type idx_j(idx_jSEXP);
+    rcpp_result_gen = Rcpp::wrap(rs_observed_cross_cpp(x, y, bdist, radii, idx_i, idx_j));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_permfreeG_nn_counts_cpp", (DL_FUNC) &_permfreeG_nn_counts_cpp, 3},
@@ -105,6 +136,8 @@ static const R_CallMethodDef CallEntries[] = {
     {"_permfreeG_csr_cross_moments_cpp", (DL_FUNC) &_permfreeG_csr_cross_moments_cpp, 6},
     {"_permfreeG_rs_moments_cpp", (DL_FUNC) &_permfreeG_rs_moments_cpp, 6},
     {"_permfreeG_counts_within_bdist_cpp", (DL_FUNC) &_permfreeG_counts_within_bdist_cpp, 3},
+    {"_permfreeG_rs_observed_uni_cpp", (DL_FUNC) &_permfreeG_rs_observed_uni_cpp, 5},
+    {"_permfreeG_rs_observed_cross_cpp", (DL_FUNC) &_permfreeG_rs_observed_cross_cpp, 6},
     {NULL, NULL, 0}
 };
 

@@ -12,8 +12,8 @@
 <script src="deps/bootstrap-5.3.1/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Permutation-Free Exact Expectation and Variance for Nearest-Neighbour G Functions">
-<meta name="description" content="Closed-form analytical expressions for the mean and variance of the sample-specific complete spatial randomness (CSR) null distribution of the nearest-neighbour G function, for both the univariate (Gest) and bivariate cross (Gcross) statistics. The null model permutes marks among a fixed set of spatial locations, giving exact permutation-free CSR curves with optional edge corrections, plus a fast Rcpp implementation of the variance calculation and an exact-by-simulation permutation fallback.">
-<meta property="og:description" content="Closed-form analytical expressions for the mean and variance of the sample-specific complete spatial randomness (CSR) null distribution of the nearest-neighbour G function, for both the univariate (Gest) and bivariate cross (Gcross) statistics. The null model permutes marks among a fixed set of spatial locations, giving exact permutation-free CSR curves with optional edge corrections, plus a fast Rcpp implementation of the variance calculation and an exact-by-simulation permutation fallback.">
+<meta name="description" content="Closed-form analytical expressions for the mean and variance of the sample-specific complete spatial randomness (CSR) null distribution of the nearest-neighbour G function, for both the univariate (Gest) and bivariate cross (Gcross) statistics, including exact conditional moments for the univariate reduced-sample (border) correction. The null model permutes marks among a fixed set of spatial locations, giving exact permutation-free CSR curves with optional edge corrections, plus a fast, double-double Rcpp implementation of the exact moments and an exact-by-simulation permutation fallback.">
+<meta property="og:description" content="Closed-form analytical expressions for the mean and variance of the sample-specific complete spatial randomness (CSR) null distribution of the nearest-neighbour G function, for both the univariate (Gest) and bivariate cross (Gcross) statistics, including exact conditional moments for the univariate reduced-sample (border) correction. The null model permutes marks among a fixed set of spatial locations, giving exact permutation-free CSR curves with optional edge corrections, plus a fast, double-double Rcpp implementation of the exact moments and an exact-by-simulation permutation fallback.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="index.html">permfreeG</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.0.9001</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -71,7 +71,7 @@
 <p>and the bivariate cross statistic G_ij satisfies</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>E[<span class="fu">G_ij</span>(r)] <span class="ot">=</span> (<span class="dv">1</span><span class="sc">/</span>N) sum_p [ <span class="dv">1</span> <span class="sc">-</span> <span class="fu">T</span>(N<span class="dv">-1</span>, n_j)(<span class="fu">m_p</span>(r)) ],</span></code></pre></div>
 <p>with a variance of the same form using c2 = n_i (n_i - 1) / (N (N - 1)). The full derivations, with proofs and no code required, are in the vignettes.</p>
-<p>Both formulas are exact for every finite sample. The only numerical ingredient is the avoidance table, computed once per analysis in log space.</p>
+<p>Both formulas are exact for every finite sample. The only numerical ingredient is the avoidance table, computed once per analysis from the exact multiplicative recurrence <code>T(k+1) = T(k) (B-k-s)/(B-k)</code> and accumulated in double-double arithmetic, so the closed-form moments carry only the final double rounding.</p>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
@@ -92,7 +92,10 @@
 <p>plot(res)</p>
 <pre><code>
 The returned object has one row per radius with columns `r`, `theo`,
-`obs`, `csr_mean`, `csr_var`, `z` and `p_value`.
+`obs`, `csr_mean`, `csr_var`, `z` and `p_value`.  For
+`correction = "rs"` the object also carries `ppos`, the probability that
+the reduced-sample denominator is positive; `csr_mean` and `csr_var` are
+then exact moments conditional on the estimator being defined.
 
 For two marks, use
 
@@ -122,7 +125,14 @@ exact_gcross(data, radii = radii, mark_col = "m", marks_i = "A",
 </tr>
 <tr>
 <td>
-<code>rs</code> (border / reduced sample)</td>
+<code>rs</code> (border / reduced sample), univariate</td>
+<td>exact conditional on <code>Y &gt; 0</code>
+</td>
+<td><strong>exact conditional on <code>Y &gt; 0</code></strong></td>
+</tr>
+<tr>
+<td>
+<code>rs</code>, bivariate Gcross</td>
 <td>ratio of exact expectations</td>
 <td>delta method from exact moments</td>
 </tr>
@@ -142,12 +152,14 @@ exact_gcross(data, radii = radii, mark_col = "m", marks_i = "A",
 </tr>
 </tbody>
 </table>
-<p>Only <code>correction = "none"</code> is fully exact; the others are labelled in the returned object and derived honestly, with their approximations stated, in the edge-corrections vignette.</p>
+<p>The raw curve and the univariate reduced-sample curve are fully exact (the latter conditional on the estimator being defined, with <code>P(Y&gt;0)</code> returned). The bivariate reduced sample, Hanisch and Kaplan-Meier curves are labelled as approximate in the returned object, and their approximations are stated in the edge-corrections vignette.</p>
+<p>For <code>correction = "rs"</code> the observed and permutation curves are evaluated from the continuous reduced-sample definition at the requested radii (boundary distance above <code>r</code>, selected neighbour distance at most <code>r</code>), so <code>obs</code>, <code>csr_mean</code> and <code><a href="reference/permute_gest.html">permute_gest()</a></code> all refer to the same statistic. This is not spatstat’s histogram-binned <code>rs</code> column, which can differ on coarse grids.</p>
 </div>
 <div class="section level2">
-<h2 id="speed">Speed<a class="anchor" aria-label="anchor" href="#speed"></a>
+<h2 id="speed-and-accuracy">Speed and accuracy<a class="anchor" aria-label="anchor" href="#speed-and-accuracy"></a>
 </h2>
-<p>Neighbour sets are stored as packed 64-bit bit sets, so the intersection of two neighbourhoods is a population count over N/64 words rather than a set operation. The complete exact variance curve for 250 points at 151 radii takes well under a second, and <code>covariance = FALSE</code> gives an even faster independent-points approximation.</p>
+<p>Pairs are bucketed by the breakpoints <code>{r, 2r}</code> and visited once; neighbour sets are packed 64-bit bit sets updated incrementally as the radius grows, so a pair intersection is a population count over N/64 words. The per-pair contributions are aggregated into integer histograms, and the closed-form sums are accumulated in double-double arithmetic. The exact univariate reduced-sample moments reuse the same bucketed pair pass; their pair term is a histogram convolution of the closed-form pair kernel, so the correction costs the same order as the raw engine and replaced the old first-order delta method at comparable speed.</p>
+<p>On the 2268-cell pattern from the paper, the exact mean and variance at 151 radii take about 0.11 s per call (0.62 s in version 0.1.0); the <code>covariance = FALSE</code> mean-only path takes about 0.005 s (0.27 s in 0.1.0); a 4717-cell pattern at 251 radii takes about 4.3 s (10.3 s in 0.1.0), with about 109 MB lower peak memory. Against exact rational (GMP) references the moments agree to about 1e-16 relative, versus 1e-9 to 2.4e-7 for the 0.1.0 double-precision summation, and the variance no longer collapses to zero in the tail of the curve.</p>
 </div>
 <div class="section level2">
 <h2 id="vignettes">Vignettes<a class="anchor" aria-label="anchor" href="#vignettes"></a>
@@ -157,6 +169,8 @@ exact_gcross(data, radii = radii, mark_col = "m", marks_i = "A",
 <strong>Derivation: univariate Gest</strong> - full proof of the mean and variance.</li>
 <li>
 <strong>Derivation: bivariate Gcross</strong> - conditioning lemma, disjoint permutation, full proof.</li>
+<li>
+<strong>Derivation: reduced-sample Gest</strong> - exact conditional mean and variance of <code>rs</code> given Y &gt; 0, with full proof and exhaustive-enumeration check.</li>
 <li>
 <strong>Supplement: edge corrections</strong> - none / rs / han / km, with derivations and a table of what is exact.</li>
 <li>
@@ -174,7 +188,7 @@ exact_gcross(data, radii = radii, mark_col = "m", marks_i = "A",
 </h2>
 <p>The package compiles a small Rcpp engine. On machines where the ambient C++ compiler is not usable, route build and test commands through the helper, which puts the Apple toolchain first on PATH and points R at a project-local Makevars:</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="ex">tools/with-toolchain.sh</span> Rscript <span class="at">-e</span> <span class="st">'devtools::test()'</span></span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="ex">tools/with-toolchain.sh</span> R CMD check <span class="at">--no-manual</span> permfreeG_0.1.0.tar.gz</span></code></pre></div>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="ex">tools/with-toolchain.sh</span> R CMD check <span class="at">--no-manual</span> permfreeG_0.1.0.9001.tar.gz</span></code></pre></div>
 <p>The full test suite runs in about two seconds, and every test carries a hard time budget (see <code>tests/testthat/helper-enumeration.R</code>). The closed forms are verified against exhaustive enumeration to machine precision.</p>
 <p>The pkgdown site is built locally and committed under <code>docs/</code>, which GitHub Pages serves directly (source: branch <code>dev</code>, folder <code>/docs</code>); there is no deployment workflow to maintain. Rebuild it with <code><a href="https://pkgdown.r-lib.org/reference/build_site.html" class="external-link">pkgdown::build_site()</a></code>.</p>
 </div>

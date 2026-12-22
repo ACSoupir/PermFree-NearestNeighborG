@@ -44,8 +44,12 @@ exact_gest(
 
 - correction:
 
-  Edge correction: "none" (exact), "rs" (border, delta method from exact
-  moments), or the mean-field "han"/"km" curves.
+  Edge correction: "none" (exact), "rs" (border; exact conditional
+  moments of the reduced-sample estimator for univariate Gest), or the
+  mean-field "han"/"km" curves. For `"rs"` the observed and permutation
+  curves use the continuous reduced-sample definition at the requested
+  radii (a selected point contributes when its boundary distance exceeds
+  \\r\\), not spatstat's histogram-binned `rs` column.
 
 - method:
 
@@ -69,7 +73,23 @@ exact_gest(
 ## Value
 
 An object of class `nnG`: a data frame with columns `r`, `theo`, `obs`,
-`csr_mean`, `csr_var`, `z` and `p_value`.
+`csr_mean`, `csr_var`, `z` and `p_value`. For `correction = "rs"` the
+object also has an element `ppos`, the probability \\P(Y \> 0)\\ that
+the reduced-sample denominator is positive; `csr_mean` and `csr_var` are
+the exact moments of \\\hat G\_{rs} = Z/Y\\ conditional on \\Y \> 0\\.
+
+## Details
+
+For `correction = "rs"` the observed curve is evaluated directly from
+the reduced-sample definition at each requested radius: \\Y(r)\\ is the
+number of selected points with \\b_p \> r\\, \\Z(r)\\ the number of
+those with a selected neighbour within \\r\\, and the observed value is
+\\Z(r)/Y(r)\\ (`NA` when \\Y(r) = 0\\). This is the statistic whose
+exact conditional null moments are reported in `csr_mean` and `csr_var`,
+and \[permute_gest()\] uses the same definition. It is not the
+histogram-binned `rs` column computed by
+[`spatstat.explore::Gest()`](https://rdrr.io/pkg/spatstat.explore/man/Gest.html),
+which can differ on coarse radius grids.
 
 ## See also
 

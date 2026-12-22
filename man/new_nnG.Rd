@@ -12,7 +12,8 @@ new_nnG(
   N,
   n_i = NA_integer_,
   n_j = NA_integer_,
-  statistic = "Gest"
+  statistic = "Gest",
+  ppos = NULL
 )
 }
 \arguments{
@@ -26,6 +27,9 @@ new_nnG(
 \item{N, n_i, n_j}{Point counts.}
 
 \item{statistic}{\code{"Gest"} or \code{"Gcross"}.}
+
+\item{ppos}{Optional vector \eqn{P(Y > 0)} for the univariate reduced-sample
+correction.}
 }
 \value{
 An object of class \code{nnG}.

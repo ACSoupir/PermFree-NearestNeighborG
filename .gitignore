@@ -1,4 +1,7 @@
 # Proprietary / large data (never commit)
+# TESTING/ is a local-only workbench: it contains real (non-public) example
+# data under TESTING/data/example/ and must never be committed or pushed.
+TESTING/
 *.rds
 /manley_mif_validation_no-clinical.rds
 

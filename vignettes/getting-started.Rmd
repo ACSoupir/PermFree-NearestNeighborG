@@ -90,8 +90,11 @@ n equal to the observed count of that mark.
 ## Edge corrections
 
 Corrections are selected with correction.  The raw curve is exact; the border
-(reduced sample) option uses a delta method built from exact moments, and han/km
-are mean-field curves with no closed-form variance.
+(reduced sample) option has exact null moments for the univariate curve
+(conditional on the reduced-sample denominator being positive, with the
+probability of that event stored as `ppos`); han/km are mean-field curves
+with no closed-form variance.  For bivariate Gcross the reduced-sample option is
+still a delta-method approximation.
 
 ```{r corrections}
 pp <- spatstat.geom::ppp(d3$x, d3$y,
@@ -110,8 +113,15 @@ data.frame(r        = none_cur$r,
 ```
 
 The border correction is undefined beyond the largest boundary distance; those
-rows are NA.  See the "Supplement: edge corrections" vignette for the full
-derivation of each option, including which parts are exact.
+rows are NA and `ppos` is zero there.  Elsewhere `csr_mean` and
+`csr_var` are exact moments conditional on the estimator being defined.  For
+`correction = "rs"`, both the observed curve and `permute_gest()` evaluate
+the continuous reduced-sample definition at the requested radii (boundary
+distance above `r`, neighbour distance at most `r`) rather than spatstat's
+histogram-binned `rs` column, so `obs`, `csr_mean` and the permutation
+reference all describe the same statistic.  See the "Supplement: edge
+corrections" vignette for the derivation of each option, including which
+parts are exact.
 
 ## Approximations when speed matters
 
@@ -153,10 +163,12 @@ where no closed form is available.
 
 ## Scaling
 
-The exact engine stores neighbour sets as packed bit sets, so each pair
-intersection costs one word of population count rather than a set intersection.
-The result is that the whole variance curve for N = 250 at 151 radii takes a
-fraction of a second.
+The exact engine stores neighbour sets as packed bit sets and updates them
+incrementally as the radius grows, so each pair intersection costs a population
+count over N/64 words rather than a set operation.  Pairs are visited once and
+their contributions are aggregated into integer histograms before the
+closed-form sums are evaluated in double-double arithmetic.  As a result the
+whole variance curve for N = 250 at 151 radii takes a few milliseconds.
 
 ```{r scaling}
 set.seed(1)

@@ -49,4 +49,6 @@ Analytic CSR moments for one edge correction
 ## Value
 
 A list with numeric vectors `mean` and `var` (`var` is `NA` for the
-mean-field han/km curves).
+mean-field han/km curves). For univariate `"rs"` the list also contains
+`ppos = P(Y > 0)`, the probability that the reduced-sample denominator
+is positive.

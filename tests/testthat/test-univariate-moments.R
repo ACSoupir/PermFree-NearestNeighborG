@@ -47,6 +47,48 @@ test_that("independence approximation changes only the variance", {
   expect_true(all(indep$var >= 0))
 })
 
+test_that("exact moments are correctly rounded (independent exact enumeration)", {
+  # Ground truth: exhaustive enumeration of all C(30, 5) = 142,506 label
+  # assignments with exact integer sums (development harness), converted from
+  # the exact rational to the nearest double.  The package engine should agree
+  # at the 1e-16 level, not just at the old 1e-10 test tolerance.
+  set.seed(20240101)
+  x <- stats::runif(30)
+  y <- stats::runif(30)
+  radii <- seq(0, 1.2, by = 0.1)
+  d <- data.frame(x = x, y = y, m = factor(c(rep("A", 5), rep("B", 25))))
+  res <- as.data.frame(exact_gest(d, radii = radii, mark_col = "m",
+                                  marks_i = "A"))
+  mean_truth <- c(0, 0.11609195402298851, 0.32276395379843653,
+                  0.54908986288296635, 0.77423968113623287,
+                  0.91633194391815076, 0.96472288886081992,
+                  0.98952465159361713, 0.99860918136780208,
+                  0.99994947581154481, 1, 1, 1)
+  var_truth <- c(0, 0.03791165235873916, 0.070223665907946833,
+                 0.070673002927707756, 0.040981529686126277,
+                 0.015903393777980546, 0.0070689999500450074,
+                 0.0021122086080512512, 0.00027791348958709365,
+                 1.0102284997425529e-05, 0, 0, 0)
+  expect_equal(res$csr_mean, mean_truth, tolerance = 1e-14)
+  expect_equal(res$csr_var, var_truth, tolerance = 1e-14)
+})
+
+test_that("a deterministic neighbourhood tail returns exact (1, 0)", {
+  set.seed(11)
+  N <- 20L
+  n <- 5L
+  d <- data.frame(x = stats::runif(N), y = stats::runif(N),
+                  m = factor(c(rep("A", n), rep("B", N - n))))
+  # 1.5 exceeds the largest possible distance (sqrt(2)) in the unit square, so
+  # every point is a neighbour of every other and G == 1 for all permutations.
+  radii <- c(0, 0.5, 1.5)
+  res <- as.data.frame(exact_gest(d, radii = radii, mark_col = "m",
+                                  marks_i = "A"))
+  expect_identical(res$csr_mean[3L], 1)
+  expect_identical(res$csr_var[3L], 0)
+  expect_true(is.na(res$z[3L]))
+})
+
 test_that("exact mean agrees with a permutation run", {
   skip_on_cran()
   set.seed(1)

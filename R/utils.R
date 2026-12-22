@@ -67,6 +67,25 @@
   pp[keep]
 }
 
+#' Indices of one mark level
+#'
+#' @param pp A marked \code{ppp}.
+#' @param lvl Mark level to keep.
+#' @return Integer vector of 1-based point indices with that mark.
+#' @keywords internal
+.subset_indices <- function(pp, lvl) {
+  m <- spatstat.geom::marks(pp)
+  if (is.null(m)) {
+    stop("A mark level was requested but the point pattern is unmarked.", call. = FALSE)
+  }
+  keep <- as.factor(m) == lvl
+  if (!any(keep)) {
+    stop(sprintf("No points have mark '%s'. Available: %s", lvl,
+                 paste(levels(as.factor(m)), collapse = ", ")), call. = FALSE)
+  }
+  which(keep)
+}
+
 #' Resolve the radius grid used by spatstat
 #'
 #' @param radii User-supplied radii (or \code{NULL}).

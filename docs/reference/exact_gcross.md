@@ -46,8 +46,12 @@ exact_gcross(
 
 - correction:
 
-  Edge correction: "none" (exact), "rs" (border, delta method from exact
-  moments), or the mean-field "han"/"km" curves.
+  Edge correction: "none" (exact), "rs" (border; exact conditional
+  moments of the reduced-sample estimator for univariate Gest), or the
+  mean-field "han"/"km" curves. For `"rs"` the observed and permutation
+  curves use the continuous reduced-sample definition at the requested
+  radii (a selected point contributes when its boundary distance exceeds
+  \\r\\), not spatstat's histogram-binned `rs` column.
 
 - method:
 
@@ -71,6 +75,23 @@ exact_gcross(
 ## Value
 
 An object of class `nnG` (see \[exact_gest()\]).
+
+## Details
+
+For the univariate reduction (equal marks) the exact conditional
+reduced-sample moments of \[exact_gest()\] are used. For a genuine
+bivariate cross the `correction = "rs"` option still uses the
+ratio-of-expectations mean and delta-method variance: no exact
+conditional closed form has been derived for the bivariate reduced
+sample.
+
+For `correction = "rs"` the observed and permutation curves are
+evaluated from the continuous cross reduced-sample definition: \\Y(r)\\
+is the number of type-i points with boundary distance exceeding \\r\\,
+\\Z(r)\\ the number of those with a type-j neighbour within \\r\\, and
+the value is \\Z(r)/Y(r)\\ (`NA` when \\Y(r) = 0\\). This is the
+statistic whose null moments are reported here, rather than spatstat's
+histogram-binned `rs` column.
 
 ## See also
 

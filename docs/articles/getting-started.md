@@ -101,8 +101,8 @@ gc
 #>  0.15 0.8721170 0.6315789 0.7307303 1.114183e-02 -9.393344e-01 0.3475591
 #>  0.30 0.9997325 1.0000000 0.9920460 5.708467e-04  3.329103e-01 0.7392020
 #>  0.45 1.0000000 1.0000000 0.9998792 7.685456e-06  4.355669e-02 0.9652578
-#>  0.60 1.0000000 1.0000000 1.0000000 1.125425e-09  6.332696e-04 0.9994947
-#>  0.75 1.0000000 1.0000000 1.0000000 8.118544e-15  1.484767e-06 0.9999988
+#>  0.60 1.0000000 1.0000000 1.0000000 1.125425e-09  6.332698e-04 0.9994947
+#>  0.75 1.0000000 1.0000000 1.0000000 7.045729e-15  1.595124e-06 0.9999987
 #> ... 11 rows total
 ```
 
@@ -112,8 +112,11 @@ with n equal to the observed count of that mark.
 ## Edge corrections
 
 Corrections are selected with correction. The raw curve is exact; the
-border (reduced sample) option uses a delta method built from exact
-moments, and han/km are mean-field curves with no closed-form variance.
+border (reduced sample) option has exact null moments for the univariate
+curve (conditional on the reduced-sample denominator being positive,
+with the probability of that event stored as `ppos`); han/km are
+mean-field curves with no closed-form variance. For bivariate Gcross the
+reduced-sample option is still a delta-method approximation.
 
 ``` r
 
@@ -132,19 +135,27 @@ data.frame(r        = none_cur$r,
            rs_var   = signif(rs_cur$csr_var, 3))
 #>      r raw_mean rs_mean  raw_var   rs_var
 #> 1 0.00   0.0000  0.0000 0.00e+00 0.00e+00
-#> 2 0.05   0.0885  0.0667 7.61e-03 7.06e-03
-#> 3 0.10   0.3819  0.4127 1.88e-02 3.31e-02
-#> 4 0.15   0.6461  0.7209 1.44e-02 2.32e-02
-#> 5 0.20   0.8417  0.9357 7.12e-03 0.00e+00
-#> 6 0.25   0.9428  0.9857 2.60e-03 0.00e+00
-#> 7 0.30   0.9798  0.9992 9.71e-04 2.30e-04
-#> 8 0.35   0.9931  1.0000 3.47e-04 2.91e-06
-#> 9 0.40   0.9982  1.0000 9.52e-05 1.66e-07
+#> 2 0.05   0.0885  0.0664 7.61e-03 6.94e-03
+#> 3 0.10   0.3819  0.4076 1.88e-02 2.95e-02
+#> 4 0.15   0.6461  0.7140 1.44e-02 2.38e-02
+#> 5 0.20   0.8417  0.9244 7.12e-03 1.38e-02
+#> 6 0.25   0.9428  0.9815 2.60e-03 6.02e-03
+#> 7 0.30   0.9798  0.9984 9.71e-04 1.16e-03
+#> 8 0.35   0.9931  1.0000 3.47e-04 1.94e-05
+#> 9 0.40   0.9982  1.0000 9.52e-05 2.17e-07
 ```
 
 The border correction is undefined beyond the largest boundary distance;
-those rows are NA. See the “Supplement: edge corrections” vignette for
-the full derivation of each option, including which parts are exact.
+those rows are NA and `ppos` is zero there. Elsewhere `csr_mean` and
+`csr_var` are exact moments conditional on the estimator being defined.
+For `correction = "rs"`, both the observed curve and
+[`permute_gest()`](https://acsoupir.github.io/PermFree-NearestNeighborG/reference/permute_gest.md)
+evaluate the continuous reduced-sample definition at the requested radii
+(boundary distance above `r`, neighbour distance at most `r`) rather
+than spatstat’s histogram-binned `rs` column, so `obs`, `csr_mean` and
+the permutation reference all describe the same statistic. See the
+“Supplement: edge corrections” vignette for the derivation of each
+option, including which parts are exact.
 
 ## Approximations when speed matters
 
@@ -163,7 +174,7 @@ fast <- exact_gest(sim_nnG, radii = radii, mark_col = "m", marks_i = "A",
 c(exact_variance    = sum(res_df$csr_var),
   approx_variance   = sum(as.data.frame(fast)$csr_var))
 #>  exact_variance approx_variance 
-#>       0.1368083       1.1301893
+#>       0.1368083       0.7968559
 ```
 
 ## Permutation fallback
@@ -201,10 +212,13 @@ corrections, where no closed form is available.
 
 ## Scaling
 
-The exact engine stores neighbour sets as packed bit sets, so each pair
-intersection costs one word of population count rather than a set
-intersection. The result is that the whole variance curve for N = 250 at
-151 radii takes a fraction of a second.
+The exact engine stores neighbour sets as packed bit sets and updates
+them incrementally as the radius grows, so each pair intersection costs
+a population count over N/64 words rather than a set operation. Pairs
+are visited once and their contributions are aggregated into integer
+histograms before the closed-form sums are evaluated in double-double
+arithmetic. As a result the whole variance curve for N = 250 at 151
+radii takes a few milliseconds.
 
 ``` r
 
@@ -221,7 +235,7 @@ t_approx <- system.time(
 c(N = N, radii = length(grid), exact_seconds = t_exact,
   approx_seconds = t_approx)
 #>              N          radii  exact_seconds approx_seconds 
-#>        250.000        151.000          0.031          0.013
+#>        250.000        151.000          0.005          0.001
 ```
 
 ## Where the theory lives

@@ -8,20 +8,23 @@
 #' @param exact Logical; was the analytic result fully exact?
 #' @param N,n_i,n_j Point counts.
 #' @param statistic \code{"Gest"} or \code{"Gcross"}.
+#' @param ppos Optional vector \eqn{P(Y > 0)} for the univariate reduced-sample
+#'   correction.
 #' @return An object of class \code{nnG}.
 #' @keywords internal
 new_nnG <- function(df, correction, method, exact, N,
                     n_i = NA_integer_, n_j = NA_integer_,
-                    statistic = "Gest") {
-  structure(list(data = df,
-                 correction = correction,
-                 method = method,
-                 exact = isTRUE(exact),
-                 N = as.integer(N),
-                 n_i = as.integer(n_i),
-                 n_j = if (is.null(n_j)) NA_integer_ else as.integer(n_j),
-                 statistic = statistic),
-            class = "nnG")
+                    statistic = "Gest", ppos = NULL) {
+  out <- list(data = df,
+              correction = correction,
+              method = method,
+              exact = isTRUE(exact),
+              N = as.integer(N),
+              n_i = as.integer(n_i),
+              n_j = if (is.null(n_j)) NA_integer_ else as.integer(n_j),
+              statistic = statistic)
+  if (!is.null(ppos)) out$ppos <- as.numeric(ppos)
+  structure(out, class = "nnG")
 }
 
 #' Methods for nnG objects

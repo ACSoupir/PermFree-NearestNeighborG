@@ -26,8 +26,12 @@ spatstat default grid.}
 
 \item{marks_i}{Mark level defining the subset.  \code{NULL} uses all points.}
 
-\item{correction}{Edge correction: "none" (exact), "rs" (border, delta
-method from exact moments), or the mean-field "han"/"km" curves.}
+\item{correction}{Edge correction: "none" (exact), "rs" (border; exact
+conditional moments of the reduced-sample estimator for univariate Gest),
+or the mean-field "han"/"km" curves.  For \code{"rs"} the observed and
+permutation curves use the continuous reduced-sample definition at the
+requested radii (a selected point contributes when its boundary distance
+exceeds \eqn{r}), not spatstat's histogram-binned \code{rs} column.}
 
 \item{nsim}{Number of permutations.}
 
@@ -36,11 +40,19 @@ affects future parallel radius evaluation (reserved).}
 }
 \value{
 A list with \code{mean}, \code{var}, \code{r}, \code{nsim} and
-  \code{correction}.
+  \code{correction}; for \code{correction = "rs"} it also contains
+  \code{ppos}, the fraction of replicates with a positive denominator.
 }
 \description{
 Exact-by-simulation reference: repeatedly draw a random subset of size
-\code{n} from all locations and recompute the observed statistic.
+\code{n} from all locations and recompute the observed statistic.  For
+\code{correction = "rs"} the continuous reduced-sample statistic is used
+(boundary distance \eqn{b_p > r}, neighbour distance \eqn{\le r}) at every
+radius, matching the definition used by [exact_gest()].  A replicate is
+undefined at a radius where no selected point survives the border correction
+(\eqn{Y(r) = 0}); the returned moments are conditional on \eqn{Y > 0}, over
+the defined replicates, and \code{ppos} is the fraction of replicates that
+were defined.
 }
 \seealso{
 [exact_gest()]

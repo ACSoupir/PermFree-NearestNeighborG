@@ -30,8 +30,12 @@ spatstat default grid.}
 \item{marks_i, marks_j}{Mark levels defining the two types.  When they are
 equal the call is delegated to [exact_gest()] with \code{n = n_i}.}
 
-\item{correction}{Edge correction: "none" (exact), "rs" (border, delta
-method from exact moments), or the mean-field "han"/"km" curves.}
+\item{correction}{Edge correction: "none" (exact), "rs" (border; exact
+conditional moments of the reduced-sample estimator for univariate Gest),
+or the mean-field "han"/"km" curves.  For \code{"rs"} the observed and
+permutation curves use the continuous reduced-sample definition at the
+requested radii (a selected point contributes when its boundary distance
+exceeds \eqn{r}), not spatstat's histogram-binned \code{rs} column.}
 
 \item{method}{\code{"exact"} (include the covariance terms) or
 \code{"approx"} (marginal variance only).}
@@ -52,6 +56,21 @@ Computes the observed \eqn{G_{ij}(r)} together with its exact mean and
 variance under the disjoint label-permutation null: a random type-i set of
 size \eqn{n_i} and, from the remaining locations, a random type-j set of
 size \eqn{n_j}.
+}
+\details{
+For the univariate reduction (equal marks) the exact conditional
+reduced-sample moments of [exact_gest()] are used.  For a genuine bivariate
+cross the \code{correction = "rs"} option still uses the ratio-of-expectations
+mean and delta-method variance: no exact conditional closed form has been
+derived for the bivariate reduced sample.
+
+For \code{correction = "rs"} the observed and permutation curves are
+evaluated from the continuous cross reduced-sample definition: \eqn{Y(r)}
+is the number of type-i points with boundary distance exceeding \eqn{r},
+\eqn{Z(r)} the number of those with a type-j neighbour within \eqn{r}, and
+the value is \eqn{Z(r)/Y(r)} (\code{NA} when \eqn{Y(r) = 0}).  This is the
+statistic whose null moments are reported here, rather than spatstat's
+histogram-binned \code{rs} column.
 }
 \examples{
 set.seed(1)

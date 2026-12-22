@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">permfreeG</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.0.9001</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -265,7 +265,7 @@ of <span class="math inline">S_i</span>, run over all <span class="math inline">
 <span>                               <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">Gsim</span>, <span class="fl">2</span>,</span>
 <span>                                     <span class="kw">function</span><span class="op">(</span><span class="va">z</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="op">(</span><span class="va">z</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">z</span><span class="op">)</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;     max_mean_error max_variance_error </span></span>
-<span><span class="co">#&gt;       5.273559e-16       2.220446e-16</span></span></code></pre></div>
+<span><span class="co">#&gt;       0.000000e+00       1.474515e-16</span></span></code></pre></div>
 <p>Again the errors are pure floating-point round-off.</p>
 <p>A direct check of Remark 5 is also immediate: changing <span class="math inline">n_i</span> while holding <span class="math inline">n_j</span> fixed leaves the exact mean
 unchanged.</p>

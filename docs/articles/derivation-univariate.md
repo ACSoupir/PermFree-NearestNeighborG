@@ -3,8 +3,10 @@
 This vignette proves, without reference to any code, the closed-form
 mean and variance of the univariate nearest-neighbour G function under
 the mark-permutation null. The bivariate case is proved in the companion
-vignette “Derivation: bivariate Gcross”, and the edge corrections are
-derived as a supplement in “Edge corrections”.
+vignette “Derivation: bivariate Gcross”; the reduced-sample (border)
+correction is proved in “Derivation: exact conditional moments of the
+reduced-sample G function”; and the Hanisch and Kaplan-Meier
+approximations are discussed in the supplement “Edge corrections”.
 
 ## 1. The null model and the statistic
 
@@ -174,27 +176,37 @@ and covariance is bilinear. \square
 
 The result is **exact** for every finite sample: no asymptotic
 approximation, no independence assumption and no simulation are used.
-The only numerical input is the avoidance table, computed in log space.
+The only numerical ingredient is the avoidance table, built once from
+the exact multiplicative recurrence T(k+1) = T(k)\\(B-k-s)/(B-k) and
+accumulated in double-double arithmetic, so the moments carry only the
+final double rounding.
 
 ## 6. Computational cost
 
-Computing all m_p(r) costs one pass over the \binom{N}{2} pairs per
-radius. The double sum has one term per pair as well, but each needs the
-intersection size w\_{pq} = \|A_p(r) \cap A_q(r)\|. Storing each A_p(r)
-as a packed bit set of \lceil N/64\rceil machine words and using a
-population count makes each intersection O(N/64) rather than O(N), so
-the total work is
+Computing the moments needs the neighbour counts m_p(r) and the
+intersection sizes w\_{pq} = \|A_p(r) \cap A_q(r)\| for every radius.
+The engine visits each pair once: pairs are bucketed by the breakpoints
+\\r, 2r\\, the packed bit sets are updated incrementally as r grows, and
+only pairs with d\_{pq} \< 2r need a population count. The sufficient
+statistics are aggregated into integer histograms, so the closed-form
+sums become a short dot product with the avoidance table rather than a
+term-by-term pair sum. The work is
 
-O\\\left( R\\ N^2 \\\big/\\ 64 + R\\ N^2 \right)
+O\\\left( N^2 + K\_{2r\_{\max}}\\ N/64 + R\\ d^2\_{\mathrm{hist}}
+\right)
 
-for R radii. The original implementation instead called a binomial
+where K\_{2r\_{\max}} is the number of pairs closer than twice the
+largest radius. For scale, N = 250 at 151 radii takes a few
+milliseconds, and the 2268-cell pattern from the paper takes about 0.1 s
+at 151 radii. The original implementation instead called a binomial
 coefficient routine inside the inner loop, which is what made the exact
 variance prohibitive for large N.
 
 If only a rough scale is needed, setting covariance = FALSE keeps the
 diagonal term and drops 2\sum (f\_{pq} - e_pe_q); this is the
-“independent points” approximation. It costs O(RN) after the neighbour
-counts are known.
+“independent points” approximation. It only needs pairs within the
+largest radius and no intersections, so it is markedly cheaper when the
+largest radius is small.
 
 ## 7. Numerical illustration
 
@@ -229,7 +241,7 @@ max_var_err  <- max(abs(res$csr_var -
                         apply(Gsim, 2, function(z) mean((z - mean(z))^2))))
 c(max_mean_error = max_mean_err, max_variance_error = max_var_err)
 #>     max_mean_error max_variance_error 
-#>       5.551115e-16       8.326673e-16
+#>       0.000000e+00       2.775558e-17
 ```
 
 Both errors are at the level of floating-point round-off, confirming

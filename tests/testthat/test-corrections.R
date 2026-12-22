@@ -22,18 +22,24 @@ test_that("border correction matches subset enumeration", {
       } else NA_real_
     }
   }
-  ok <- colSums(!is.na(est)) == ncol(ci)
-  expect_true(sum(ok) >= 4L)
+  # The exact moments are conditional on the estimator being defined (Y > 0),
+  # so compare with the conditional sample moments over the defined subsets.
+  ppos_enum <- colMeans(!is.na(est))
+  em <- colMeans(est, na.rm = TRUE)
+  ev <- apply(est, 2L, function(z) {
+    m <- mean(z, na.rm = TRUE)
+    mean((z - m)^2, na.rm = TRUE)
+  })
 
-  gr <- as.data.frame(exact_gest(pp, radii = radii, marks_i = "A",
-                                 correction = "rs"))
-  em <- colMeans(est[, ok, drop = FALSE])
-  ev <- apply(est[, ok, drop = FALSE], 2L,
-              function(z) mean((z - mean(z))^2))
-  # the reduced-sample mean is a ratio of expectations (first-order exact)
-  expect_true(all(abs(gr$csr_mean[ok] - em) <= pmax(0.05 * abs(em), 1e-8)))
-  # delta-method variance is a first-order approximation
-  expect_true(all(abs(gr$csr_var[ok] - ev) <= pmax(0.35 * abs(ev), 1e-6)))
+  res <- exact_gest(pp, radii = radii, marks_i = "A", correction = "rs")
+  gr <- as.data.frame(res)
+  expect_equal(res$ppos, ppos_enum, tolerance = 1e-14)
+  ok <- ppos_enum > 0
+  expect_true(any(ok))
+  expect_equal(gr$csr_mean[ok], em[ok], tolerance = 1e-12)
+  expect_equal(gr$csr_var[ok], ev[ok], tolerance = 1e-12)
+  expect_true(all(is.na(gr$csr_mean[!ok])))
+  expect_true(all(is.na(gr$csr_var[!ok])))
 })
 
 test_that("han and km mean-field curves track the permutation mean", {
@@ -71,6 +77,28 @@ test_that("han and km return well-formed curves", {
     expect_true(all(is.na(df$csr_var)))
     expect_false(res$exact)
   }
+})
+
+test_that("cross reduced-sample curve is well formed", {
+  set.seed(5)
+  N <- 20L
+  ni <- 5L
+  nj <- 7L
+  d <- data.frame(x = stats::runif(N), y = stats::runif(N),
+                  m = factor(c(rep("A", ni), rep("B", nj),
+                               rep("C", N - ni - nj))))
+  pp <- spatstat.geom::ppp(d$x, d$y,
+                           window = spatstat.geom::owin(c(0, 1), c(0, 1)),
+                           marks = d$m)
+  radii <- seq(0, 0.4, by = 0.05)
+  gr <- as.data.frame(exact_gcross(pp, radii = radii, marks_i = "A",
+                                   marks_j = "B", correction = "rs"))
+  fin <- is.finite(gr$csr_mean)
+  expect_true(any(fin))
+  expect_true(all(gr$csr_mean[fin] >= 0 & gr$csr_mean[fin] <= 1))
+  vfin <- is.finite(gr$csr_var)
+  expect_true(any(vfin))
+  expect_true(all(gr$csr_var[vfin] >= 0))
 })
 
 test_that("cross han/km fail with an informative message", {

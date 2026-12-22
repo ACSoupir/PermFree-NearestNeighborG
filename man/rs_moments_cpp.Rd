@@ -19,12 +19,17 @@ rs_moments_cpp(x, y, bdist, radii, n_i, n_j = -1L)
 for univariate Gest.}
 }
 \value{
-A list with \code{mean}, \code{var} and the raw components
-  \code{z_mean}, \code{z_var}, \code{y_mean}, \code{y_var}, \code{cov}.
+For univariate Gest a list with \code{mean}, \code{var},
+  \code{ppos}, \code{mean_unc} and \code{mean2_unc}.  For bivariate Gcross
+  a list with \code{mean}, \code{var} and the raw components \code{z_mean},
+  \code{z_var}, \code{y_mean}, \code{y_var}, \code{cov}.
 }
 \description{
-Exact first and second moments of the numerator Z and denominator Y of the
-reduced-sample estimator \eqn{\hat G_{rs}(r) = Z/Y}, combined into the
-ratio-of-expectations mean and a first-order (delta method) variance.
+For univariate \code{Gest} the exact conditional null moments of the
+reduced-sample estimator \eqn{\hat G_{rs}(r) = Z/Y} given \eqn{Y > 0} are
+returned, together with \eqn{P(Y > 0)} and the unconditional partial
+moments \eqn{E[R 1\{Y>0\}]} and \eqn{E[R^2 1\{Y>0\}]}.  For bivariate
+\code{Gcross} the ratio-of-expectations mean and the first-order (delta
+method) variance are retained.
 }
 \keyword{internal}

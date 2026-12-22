@@ -26,6 +26,20 @@
 #' size \eqn{n_i} and, from the remaining locations, a random type-j set of
 #' size \eqn{n_j}.
 #'
+#' For the univariate reduction (equal marks) the exact conditional
+#' reduced-sample moments of [exact_gest()] are used.  For a genuine bivariate
+#' cross the \code{correction = "rs"} option still uses the ratio-of-expectations
+#' mean and delta-method variance: no exact conditional closed form has been
+#' derived for the bivariate reduced sample.
+#'
+#' For \code{correction = "rs"} the observed and permutation curves are
+#' evaluated from the continuous cross reduced-sample definition: \eqn{Y(r)}
+#' is the number of type-i points with boundary distance exceeding \eqn{r},
+#' \eqn{Z(r)} the number of those with a type-j neighbour within \eqn{r}, and
+#' the value is \eqn{Z(r)/Y(r)} (\code{NA} when \eqn{Y(r) = 0}).  This is the
+#' statistic whose null moments are reported here, rather than spatstat's
+#' histogram-binned \code{rs} column.
+#'
 #' @inheritParams exact_gest
 #' @param marks_i,marks_j Mark levels defining the two types.  When they are
 #'   equal the call is delegated to [exact_gest()] with \code{n = n_i}.
@@ -69,9 +83,22 @@ exact_gcross <- function(data, radii = NULL, mark_col = NULL,
     stop("Disjoint label permutation requires n_i + n_j <= N.", call. = FALSE)
   }
 
+  # For "rs" only the theoretical curve and radius grid are taken from
+  # spatstat; the observed reduced-sample statistic is evaluated from its
+  # definition below (spatstat's "rs" column is histogram-binned).
+  fv_correction <- if (identical(correction, "rs")) "none" else correction
   obs <- .gcross_fv(pp, marks_i, marks_j, radii = radii,
-                    correction = correction, rmax = rmax)
+                    correction = fv_correction, rmax = rmax)
   rr <- as.numeric(obs$r)
+  obs_vals <- if (identical(correction, "rs")) {
+    bd <- spatstat.geom::bdist.points(pp)
+    as.numeric(rs_observed_cross_cpp(
+      as.numeric(pp$x), as.numeric(pp$y), bd, rr,
+      as.integer(.subset_indices(pp, marks_i)),
+      as.integer(.subset_indices(pp, marks_j))))
+  } else {
+    as.numeric(.obs_column(obs, correction))
+  }
 
   cov_use <- isTRUE(covariance) && method == "exact"
   mom <- .analytic_moments(pp, rr, n_i = n_i, correction = correction,
@@ -79,7 +106,7 @@ exact_gcross <- function(data, radii = NULL, mark_col = NULL,
 
   df <- data.frame(r = rr,
                    theo = as.numeric(obs$theo),
-                   obs = .obs_column(obs, correction),
+                   obs = obs_vals,
                    csr_mean = as.numeric(mom$mean),
                    csr_var = as.numeric(mom$var))
   df$z <- ifelse(is.finite(df$csr_var) & df$csr_var > 0,

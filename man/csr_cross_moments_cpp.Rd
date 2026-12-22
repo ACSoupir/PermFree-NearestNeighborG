@@ -22,7 +22,7 @@ or only the marginal term.}
 A list with numeric vectors \code{mean} and \code{var}.
 }
 \description{
-Disjoint label-permutation null: type-i set of size \code{n_i}, type-j set
-of size \code{n_j} drawn without replacement from the remaining locations.
+Disjoint label-permutation null: type-i set of size \code{n_i}, type-j set of
+size \code{n_j} drawn without replacement from the remaining locations.
 }
 \keyword{internal}

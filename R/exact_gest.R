@@ -33,8 +33,12 @@
 #'   spatstat default grid.
 #' @param mark_col Name of the mark column when \code{data} is a data frame.
 #' @param marks_i Mark level defining the subset.  \code{NULL} uses all points.
-#' @param correction Edge correction: "none" (exact), "rs" (border, delta
-#'   method from exact moments), or the mean-field "han"/"km" curves.
+#' @param correction Edge correction: "none" (exact), "rs" (border; exact
+#'   conditional moments of the reduced-sample estimator for univariate Gest),
+#'   or the mean-field "han"/"km" curves.  For \code{"rs"} the observed and
+#'   permutation curves use the continuous reduced-sample definition at the
+#'   requested radii (a selected point contributes when its boundary distance
+#'   exceeds \eqn{r}), not spatstat's histogram-binned \code{rs} column.
 #' @param method \code{"exact"} (include the covariance terms) or
 #'   \code{"approx"} (marginal variance only).
 #' @param covariance Include off-diagonal covariance terms.  Ignored when
@@ -44,7 +48,21 @@
 #' @param rmax Optional maximum radius passed to spatstat.
 #' @return An object of class \code{nnG}: a data frame with columns
 #'   \code{r}, \code{theo}, \code{obs}, \code{csr_mean}, \code{csr_var},
-#'   \code{z} and \code{p_value}.
+#'   \code{z} and \code{p_value}.  For \code{correction = "rs"} the object
+#'   also has an element \code{ppos}, the probability \eqn{P(Y > 0)} that the
+#'   reduced-sample denominator is positive; \code{csr_mean} and \code{csr_var}
+#'   are the exact moments of \eqn{\hat G_{rs} = Z/Y} conditional on
+#'   \eqn{Y > 0}.
+#' @details
+#' For \code{correction = "rs"} the observed curve is evaluated directly from
+#' the reduced-sample definition at each requested radius: \eqn{Y(r)} is the
+#' number of selected points with \eqn{b_p > r}, \eqn{Z(r)} the number of
+#' those with a selected neighbour within \eqn{r}, and the observed value is
+#' \eqn{Z(r)/Y(r)} (\code{NA} when \eqn{Y(r) = 0}).  This is the statistic
+#' whose exact conditional null moments are reported in \code{csr_mean} and
+#' \code{csr_var}, and [permute_gest()] uses the same definition.  It is not
+#' the histogram-binned \code{rs} column computed by
+#' \code{spatstat.explore::Gest()}, which can differ on coarse radius grids.
 #' @seealso [exact_gcross()], [permute_gest()]
 #' @examples
 #' set.seed(1)
@@ -73,8 +91,22 @@ exact_gest <- function(data, radii = NULL, mark_col = NULL, marks_i = NULL,
     stop("The marked subset must contain at least two points.", call. = FALSE)
   }
 
-  obs <- .gest_fv(pp_sub, radii = radii, correction = correction, rmax = rmax)
+  # For "rs" only the theoretical curve and radius grid are taken from
+  # spatstat; the observed reduced-sample statistic is evaluated from its
+  # definition below (spatstat's "rs" column is histogram-binned).
+  fv_correction <- if (identical(correction, "rs")) "none" else correction
+  obs <- .gest_fv(pp_sub, radii = radii, correction = fv_correction,
+                  rmax = rmax)
   rr <- as.numeric(obs$r)
+  N <- spatstat.geom::npoints(pp)
+  obs_vals <- if (identical(correction, "rs")) {
+    bd <- spatstat.geom::bdist.points(pp)
+    idx <- if (is.null(marks_i)) seq_len(N) else .subset_indices(pp, marks_i)
+    as.numeric(rs_observed_uni_cpp(as.numeric(pp$x), as.numeric(pp$y), bd,
+                                   rr, as.integer(idx)))
+  } else {
+    as.numeric(.obs_column(obs, correction))
+  }
 
   cov_use <- isTRUE(covariance) && method == "exact"
   mom <- .analytic_moments(pp, rr, n_i = n_obs, correction = correction,
@@ -82,15 +114,19 @@ exact_gest <- function(data, radii = NULL, mark_col = NULL, marks_i = NULL,
 
   df <- data.frame(r = rr,
                    theo = as.numeric(obs$theo),
-                   obs = .obs_column(obs, correction),
+                   obs = obs_vals,
                    csr_mean = as.numeric(mom$mean),
                    csr_var = as.numeric(mom$var))
   df$z <- ifelse(is.finite(df$csr_var) & df$csr_var > 0,
                  (df$obs - df$csr_mean) / sqrt(df$csr_var), NA_real_)
   df$p_value <- ifelse(is.na(df$z), NA_real_, 2 * stats::pnorm(-abs(df$z)))
 
+  # The univariate reduced-sample moments are exact (conditional on Y > 0).
+  # For "none", exactness requires the full covariance terms.
+  exact_flag <- correction == "rs" || (correction == "none" && cov_use)
   new_nnG(df, correction = correction,
-          method = if (cov_use) "exact" else method,
-          exact = correction == "none" && cov_use,
-          N = spatstat.geom::npoints(pp), n_i = n_obs, statistic = "Gest")
+          method = if (cov_use || correction == "rs") "exact" else method,
+          exact = exact_flag,
+          N = N, n_i = n_obs, statistic = "Gest",
+          ppos = mom$ppos)
 }

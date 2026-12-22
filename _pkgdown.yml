@@ -3,7 +3,9 @@ template:
   bootstrap: 5
   math-rendering: katex
 development:
-  mode: auto
+  mode: release
+news:
+  cran_dates: false
 reference:
 - title: Exact permutation-free CSR
   desc: Main entry points. These compute the exact null mean and variance.
@@ -31,6 +33,7 @@ articles:
   contents:
   - derivation-univariate
   - derivation-bivariate
+  - derivation-rs
 - title: Edge corrections
   contents:
   - edge-corrections

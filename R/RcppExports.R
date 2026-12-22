@@ -43,8 +43,8 @@ csr_uni_moments_cpp <- function(x, y, radii, n_subset, covariance = TRUE) {
 
 #' Exact bivariate Gcross CSR mean and variance
 #'
-#' Disjoint label-permutation null: type-i set of size \code{n_i}, type-j set
-#' of size \code{n_j} drawn without replacement from the remaining locations.
+#' Disjoint label-permutation null: type-i set of size \code{n_i}, type-j set of
+#' size \code{n_j} drawn without replacement from the remaining locations.
 #'
 #' @param x,y Point coordinates of the full pattern.
 #' @param radii Radii at which to evaluate the moments.
@@ -60,9 +60,12 @@ csr_cross_moments_cpp <- function(x, y, radii, n_i, n_j, covariance = TRUE) {
 
 #' Reduced-sample (border) CSR moments
 #'
-#' Exact first and second moments of the numerator Z and denominator Y of the
-#' reduced-sample estimator \eqn{\hat G_{rs}(r) = Z/Y}, combined into the
-#' ratio-of-expectations mean and a first-order (delta method) variance.
+#' For univariate \code{Gest} the exact conditional null moments of the
+#' reduced-sample estimator \eqn{\hat G_{rs}(r) = Z/Y} given \eqn{Y > 0} are
+#' returned, together with \eqn{P(Y > 0)} and the unconditional partial
+#' moments \eqn{E[R 1\{Y>0\}]} and \eqn{E[R^2 1\{Y>0\}]}.  For bivariate
+#' \code{Gcross} the ratio-of-expectations mean and the first-order (delta
+#' method) variance are retained.
 #'
 #' @param x,y Point coordinates of the full pattern.
 #' @param bdist Distance from each point to the window boundary.
@@ -70,8 +73,10 @@ csr_cross_moments_cpp <- function(x, y, radii, n_i, n_j, covariance = TRUE) {
 #' @param n_i Size of the randomly selected subset (type-i set for cross).
 #' @param n_j For bivariate Gcross the size of the type-j set; use \code{-1}
 #'   for univariate Gest.
-#' @return A list with \code{mean}, \code{var} and the raw components
-#'   \code{z_mean}, \code{z_var}, \code{y_mean}, \code{y_var}, \code{cov}.
+#' @return For univariate Gest a list with \code{mean}, \code{var},
+#'   \code{ppos}, \code{mean_unc} and \code{mean2_unc}.  For bivariate Gcross
+#'   a list with \code{mean}, \code{var} and the raw components \code{z_mean},
+#'   \code{z_var}, \code{y_mean}, \code{y_var}, \code{cov}.
 #' @keywords internal
 rs_moments_cpp <- function(x, y, bdist, radii, n_i, n_j = -1L) {
     .Call(`_permfreeG_rs_moments_cpp`, x, y, bdist, radii, n_i, n_j)
@@ -89,5 +94,44 @@ rs_moments_cpp <- function(x, y, bdist, radii, n_i, n_j = -1L) {
 #' @keywords internal
 counts_within_bdist_cpp <- function(x, y, bdist) {
     .Call(`_permfreeG_counts_within_bdist_cpp`, x, y, bdist)
+}
+
+#' Observed reduced-sample curve at fixed radii (univariate Gest)
+#'
+#' Evaluates \eqn{\hat G_{rs}(r) = Z(r)/Y(r)} directly from its definition,
+#' with \eqn{Y(r)} the number of selected points having boundary distance
+#' \eqn{b_p > r} and \eqn{Z(r)} the number of those whose nearest selected
+#' neighbour is within \eqn{r}.  The radius grid is used as supplied: no
+#' histogram binning is involved, so the returned value is the statistic whose
+#' null moments the package derives.  The entry is \code{NA} where
+#' \eqn{Y(r) = 0}.
+#'
+#' @param x,y Point coordinates of the full pattern.
+#' @param bdist Distance of each point to the window boundary.
+#' @param radii Radii at which to evaluate the curve.
+#' @param idx 1-based indices of the selected subset.
+#' @return Numeric vector with one entry per radius.
+#' @keywords internal
+rs_observed_uni_cpp <- function(x, y, bdist, radii, idx) {
+    .Call(`_permfreeG_rs_observed_uni_cpp`, x, y, bdist, radii, idx)
+}
+
+#' Observed reduced-sample curve at fixed radii (bivariate Gcross)
+#'
+#' Evaluates the cross reduced-sample statistic \eqn{Z(r)/Y(r)} directly from
+#' its definition: \eqn{Y(r)} counts type-i points with boundary distance
+#' \eqn{b_p > r} and \eqn{Z(r)} counts those type-i points having a type-j
+#' neighbour within \eqn{r}.  The radius grid is used as supplied (no
+#' histogram binning), and the entry is \code{NA} where \eqn{Y(r) = 0}.
+#'
+#' @param x,y Point coordinates of the full pattern.
+#' @param bdist Distance of each point to the window boundary.
+#' @param radii Radii at which to evaluate the curve.
+#' @param idx_i 1-based indices of the type-i subset.
+#' @param idx_j 1-based indices of the type-j subset.
+#' @return Numeric vector with one entry per radius.
+#' @keywords internal
+rs_observed_cross_cpp <- function(x, y, bdist, radii, idx_i, idx_j) {
+    .Call(`_permfreeG_rs_observed_cross_cpp`, x, y, bdist, radii, idx_i, idx_j)
 }
 

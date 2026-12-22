@@ -28,8 +28,12 @@ spatstat default grid.}
 
 \item{marks_i}{Mark level defining the subset.  \code{NULL} uses all points.}
 
-\item{correction}{Edge correction: "none" (exact), "rs" (border, delta
-method from exact moments), or the mean-field "han"/"km" curves.}
+\item{correction}{Edge correction: "none" (exact), "rs" (border; exact
+conditional moments of the reduced-sample estimator for univariate Gest),
+or the mean-field "han"/"km" curves.  For \code{"rs"} the observed and
+permutation curves use the continuous reduced-sample definition at the
+requested radii (a selected point contributes when its boundary distance
+exceeds \eqn{r}), not spatstat's histogram-binned \code{rs} column.}
 
 \item{method}{\code{"exact"} (include the covariance terms) or
 \code{"approx"} (marginal variance only).}
@@ -45,13 +49,28 @@ affects future parallel radius evaluation (reserved).}
 \value{
 An object of class \code{nnG}: a data frame with columns
   \code{r}, \code{theo}, \code{obs}, \code{csr_mean}, \code{csr_var},
-  \code{z} and \code{p_value}.
+  \code{z} and \code{p_value}.  For \code{correction = "rs"} the object
+  also has an element \code{ppos}, the probability \eqn{P(Y > 0)} that the
+  reduced-sample denominator is positive; \code{csr_mean} and \code{csr_var}
+  are the exact moments of \eqn{\hat G_{rs} = Z/Y} conditional on
+  \eqn{Y > 0}.
 }
 \description{
 Computes the observed \eqn{G(r)} for a marked subset together with the exact
 mean and variance of that same statistic under random relabelling (a uniform
 subset of the observed locations), removing any need to enumerate
 permutations.
+}
+\details{
+For \code{correction = "rs"} the observed curve is evaluated directly from
+the reduced-sample definition at each requested radius: \eqn{Y(r)} is the
+number of selected points with \eqn{b_p > r}, \eqn{Z(r)} the number of
+those with a selected neighbour within \eqn{r}, and the observed value is
+\eqn{Z(r)/Y(r)} (\code{NA} when \eqn{Y(r) = 0}).  This is the statistic
+whose exact conditional null moments are reported in \code{csr_mean} and
+\code{csr_var}, and [permute_gest()] uses the same definition.  It is not
+the histogram-binned \code{rs} column computed by
+\code{spatstat.explore::Gest()}, which can differ on coarse radius grids.
 }
 \examples{
 set.seed(1)

@@ -85,8 +85,14 @@ Not exported; used inside the package and by the test suite.
 - [`.prepare_ppp()`](https://acsoupir.github.io/PermFree-NearestNeighborG/reference/dot-prepare_ppp.md)
   : Coerce user data to a spatstat point pattern
 
+- [`.subset_indices()`](https://acsoupir.github.io/PermFree-NearestNeighborG/reference/dot-subset_indices.md)
+  : Indices of one mark level
+
 - [`.subset_mark()`](https://acsoupir.github.io/PermFree-NearestNeighborG/reference/dot-subset_mark.md)
   : Subset a point pattern to one mark level
+
+- [`.summarise_sims()`](https://acsoupir.github.io/PermFree-NearestNeighborG/reference/dot-summarise_sims.md)
+  : Summarise permutation replicates
 
 - [`log_comb()`](https://acsoupir.github.io/PermFree-NearestNeighborG/reference/log_comb.md)
   : Log binomial coefficient in log space
@@ -105,3 +111,9 @@ Not exported; used inside the package and by the test suite.
 
 - [`rs_moments_cpp()`](https://acsoupir.github.io/PermFree-NearestNeighborG/reference/rs_moments_cpp.md)
   : Reduced-sample (border) CSR moments
+
+- [`rs_observed_cross_cpp()`](https://acsoupir.github.io/PermFree-NearestNeighborG/reference/rs_observed_cross_cpp.md)
+  : Observed reduced-sample curve at fixed radii (bivariate Gcross)
+
+- [`rs_observed_uni_cpp()`](https://acsoupir.github.io/PermFree-NearestNeighborG/reference/rs_observed_uni_cpp.md)
+  : Observed reduced-sample curve at fixed radii (univariate Gest)

@@ -10,7 +10,9 @@
 #' @param cross Logical; bivariate Gcross?
 #' @param n_j Type-j set size when \code{cross = TRUE}.
 #' @return A list with numeric vectors \code{mean} and \code{var}
-#'   (\code{var} is \code{NA} for the mean-field han/km curves).
+#'   (\code{var} is \code{NA} for the mean-field han/km curves).  For univariate
+#'   \code{"rs"} the list also contains \code{ppos = P(Y > 0)}, the probability
+#'   that the reduced-sample denominator is positive.
 #' @keywords internal
 .analytic_moments <- function(pp, radii, n_i, correction = "none",
                               covariance = TRUE, cross = FALSE, n_j = NULL) {
@@ -29,7 +31,14 @@
     bd <- spatstat.geom::bdist.points(pp)
     nj <- if (cross) as.integer(n_j) else -1L
     out <- rs_moments_cpp(x, y, bd, radii, n_i, nj)
-    return(list(mean = out$mean, var = out$var))
+    if (cross) {
+      # Bivariate reduced sample is still a first-order (delta method)
+      # approximation; no exact closed form is available for it.
+      return(list(mean = out$mean, var = out$var))
+    }
+    # Univariate reduced sample: exact moments of Z/Y conditional on Y > 0,
+    # with ppos = P(Y > 0).
+    return(list(mean = out$mean, var = out$var, ppos = out$ppos))
   }
 
   if (correction %in% c("han", "km")) {

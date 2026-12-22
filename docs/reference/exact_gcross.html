@@ -13,7 +13,7 @@ size \(n_j\)."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">permfreeG</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.0.9001</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -88,8 +88,12 @@ equal the call is delegated to [exact_gest()] with <code>n = n_i</code>.</p></dd
 
 
 <dt id="arg-correction">correction<a class="anchor" aria-label="anchor" href="#arg-correction"></a></dt>
-<dd><p>Edge correction: "none" (exact), "rs" (border, delta
-method from exact moments), or the mean-field "han"/"km" curves.</p></dd>
+<dd><p>Edge correction: "none" (exact), "rs" (border; exact
+conditional moments of the reduced-sample estimator for univariate Gest),
+or the mean-field "han"/"km" curves.  For <code>"rs"</code> the observed and
+permutation curves use the continuous reduced-sample definition at the
+requested radii (a selected point contributes when its boundary distance
+exceeds \(r\)), not spatstat's histogram-binned <code>rs</code> column.</p></dd>
 
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
@@ -114,6 +118,21 @@ affects future parallel radius evaluation (reserved).</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An object of class <code>nnG</code> (see [exact_gest()]).</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>For the univariate reduction (equal marks) the exact conditional
+reduced-sample moments of [exact_gest()] are used.  For a genuine bivariate
+cross the <code>correction = "rs"</code> option still uses the ratio-of-expectations
+mean and delta-method variance: no exact conditional closed form has been
+derived for the bivariate reduced sample.</p>
+<p>For <code>correction = "rs"</code> the observed and permutation curves are
+evaluated from the continuous cross reduced-sample definition: \(Y(r)\)
+is the number of type-i points with boundary distance exceeding \(r\),
+\(Z(r)\) the number of those with a type-j neighbour within \(r\), and
+the value is \(Z(r)/Y(r)\) (<code>NA</code> when \(Y(r) = 0\)).  This is the
+statistic whose null moments are reported here, rather than spatstat's
+histogram-binned <code>rs</code> column.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

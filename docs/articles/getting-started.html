@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">permfreeG</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.0.9001</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -152,8 +152,8 @@ inflates it.</p>
 <span><span class="co">#&gt;  0.15 0.8721170 0.6315789 0.7307303 1.114183e-02 -9.393344e-01 0.3475591</span></span>
 <span><span class="co">#&gt;  0.30 0.9997325 1.0000000 0.9920460 5.708467e-04  3.329103e-01 0.7392020</span></span>
 <span><span class="co">#&gt;  0.45 1.0000000 1.0000000 0.9998792 7.685456e-06  4.355669e-02 0.9652578</span></span>
-<span><span class="co">#&gt;  0.60 1.0000000 1.0000000 1.0000000 1.125425e-09  6.332696e-04 0.9994947</span></span>
-<span><span class="co">#&gt;  0.75 1.0000000 1.0000000 1.0000000 8.118544e-15  1.484767e-06 0.9999988</span></span>
+<span><span class="co">#&gt;  0.60 1.0000000 1.0000000 1.0000000 1.125425e-09  6.332698e-04 0.9994947</span></span>
+<span><span class="co">#&gt;  0.75 1.0000000 1.0000000 1.0000000 7.045729e-15  1.595124e-06 0.9999987</span></span>
 <span><span class="co">#&gt; ... 11 rows total</span></span></code></pre></div>
 <p>Passing the same mark twice (marks_i == marks_j) reduces to
 exact_gest with n equal to the observed count of that mark.</p>
@@ -162,9 +162,11 @@ exact_gest with n equal to the observed count of that mark.</p>
 <h2 id="edge-corrections">Edge corrections<a class="anchor" aria-label="anchor" href="#edge-corrections"></a>
 </h2>
 <p>Corrections are selected with correction. The raw curve is exact; the
-border (reduced sample) option uses a delta method built from exact
-moments, and han/km are mean-field curves with no closed-form
-variance.</p>
+border (reduced sample) option has exact null moments for the univariate
+curve (conditional on the reduced-sample denominator being positive,
+with the probability of that event stored as <code>ppos</code>); han/km
+are mean-field curves with no closed-form variance. For bivariate Gcross
+the reduced-sample option is still a delta-method approximation.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pp</span> <span class="op">&lt;-</span> <span class="fu">spatstat.geom</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/spatstat.geom/man/ppp.html" class="external-link">ppp</a></span><span class="op">(</span><span class="va">d3</span><span class="op">$</span><span class="va">x</span>, <span class="va">d3</span><span class="op">$</span><span class="va">y</span>,</span>
 <span>                         window <span class="op">=</span> <span class="fu">spatstat.geom</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/spatstat.geom/man/owin.html" class="external-link">owin</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -181,18 +183,26 @@ variance.</p>
 <span>           rs_var   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">rs_cur</span><span class="op">$</span><span class="va">csr_var</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;      r raw_mean rs_mean  raw_var   rs_var</span></span>
 <span><span class="co">#&gt; 1 0.00   0.0000  0.0000 0.00e+00 0.00e+00</span></span>
-<span><span class="co">#&gt; 2 0.05   0.0885  0.0667 7.61e-03 7.06e-03</span></span>
-<span><span class="co">#&gt; 3 0.10   0.3819  0.4127 1.88e-02 3.31e-02</span></span>
-<span><span class="co">#&gt; 4 0.15   0.6461  0.7209 1.44e-02 2.32e-02</span></span>
-<span><span class="co">#&gt; 5 0.20   0.8417  0.9357 7.12e-03 0.00e+00</span></span>
-<span><span class="co">#&gt; 6 0.25   0.9428  0.9857 2.60e-03 0.00e+00</span></span>
-<span><span class="co">#&gt; 7 0.30   0.9798  0.9992 9.71e-04 2.30e-04</span></span>
-<span><span class="co">#&gt; 8 0.35   0.9931  1.0000 3.47e-04 2.91e-06</span></span>
-<span><span class="co">#&gt; 9 0.40   0.9982  1.0000 9.52e-05 1.66e-07</span></span></code></pre></div>
+<span><span class="co">#&gt; 2 0.05   0.0885  0.0664 7.61e-03 6.94e-03</span></span>
+<span><span class="co">#&gt; 3 0.10   0.3819  0.4076 1.88e-02 2.95e-02</span></span>
+<span><span class="co">#&gt; 4 0.15   0.6461  0.7140 1.44e-02 2.38e-02</span></span>
+<span><span class="co">#&gt; 5 0.20   0.8417  0.9244 7.12e-03 1.38e-02</span></span>
+<span><span class="co">#&gt; 6 0.25   0.9428  0.9815 2.60e-03 6.02e-03</span></span>
+<span><span class="co">#&gt; 7 0.30   0.9798  0.9984 9.71e-04 1.16e-03</span></span>
+<span><span class="co">#&gt; 8 0.35   0.9931  1.0000 3.47e-04 1.94e-05</span></span>
+<span><span class="co">#&gt; 9 0.40   0.9982  1.0000 9.52e-05 2.17e-07</span></span></code></pre></div>
 <p>The border correction is undefined beyond the largest boundary
-distance; those rows are NA. See the “Supplement: edge corrections”
-vignette for the full derivation of each option, including which parts
-are exact.</p>
+distance; those rows are NA and <code>ppos</code> is zero there.
+Elsewhere <code>csr_mean</code> and <code>csr_var</code> are exact
+moments conditional on the estimator being defined. For
+<code>correction = "rs"</code>, both the observed curve and
+<code><a href="../reference/permute_gest.html">permute_gest()</a></code> evaluate the continuous reduced-sample
+definition at the requested radii (boundary distance above
+<code>r</code>, neighbour distance at most <code>r</code>) rather than
+spatstat’s histogram-binned <code>rs</code> column, so <code>obs</code>,
+<code>csr_mean</code> and the permutation reference all describe the
+same statistic. See the “Supplement: edge corrections” vignette for the
+derivation of each option, including which parts are exact.</p>
 </div>
 <div class="section level2">
 <h2 id="approximations-when-speed-matters">Approximations when speed matters<a class="anchor" aria-label="anchor" href="#approximations-when-speed-matters"></a>
@@ -211,7 +221,7 @@ interface.</li>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>exact_variance    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">res_df</span><span class="op">$</span><span class="va">csr_var</span><span class="op">)</span>,</span>
 <span>  approx_variance   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">fast</span><span class="op">)</span><span class="op">$</span><span class="va">csr_var</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  exact_variance approx_variance </span></span>
-<span><span class="co">#&gt;       0.1368083       1.1301893</span></span></code></pre></div>
+<span><span class="co">#&gt;       0.1368083       0.7968559</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="permutation-fallback">Permutation fallback<a class="anchor" aria-label="anchor" href="#permutation-fallback"></a>
@@ -246,10 +256,13 @@ corrections, where no closed form is available.</p>
 <div class="section level2">
 <h2 id="scaling">Scaling<a class="anchor" aria-label="anchor" href="#scaling"></a>
 </h2>
-<p>The exact engine stores neighbour sets as packed bit sets, so each
-pair intersection costs one word of population count rather than a set
-intersection. The result is that the whole variance curve for N = 250 at
-151 radii takes a fraction of a second.</p>
+<p>The exact engine stores neighbour sets as packed bit sets and updates
+them incrementally as the radius grows, so each pair intersection costs
+a population count over N/64 words rather than a set operation. Pairs
+are visited once and their contributions are aggregated into integer
+histograms before the closed-form sums are evaluated in double-double
+arithmetic. As a result the whole variance curve for N = 250 at 151
+radii takes a few milliseconds.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">N</span> <span class="op">&lt;-</span> <span class="fl">250</span></span>
@@ -264,7 +277,7 @@ intersection. The result is that the whole variance curve for N = 250 at
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>N <span class="op">=</span> <span class="va">N</span>, radii <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">grid</span><span class="op">)</span>, exact_seconds <span class="op">=</span> <span class="va">t_exact</span>,</span>
 <span>  approx_seconds <span class="op">=</span> <span class="va">t_approx</span><span class="op">)</span></span>
 <span><span class="co">#&gt;              N          radii  exact_seconds approx_seconds </span></span>
-<span><span class="co">#&gt;        250.000        151.000          0.031          0.013</span></span></code></pre></div>
+<span><span class="co">#&gt;        250.000        151.000          0.005          0.001</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="where-the-theory-lives">Where the theory lives<a class="anchor" aria-label="anchor" href="#where-the-theory-lives"></a>

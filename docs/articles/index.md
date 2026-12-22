@@ -10,6 +10,8 @@ Complete proofs; no code required.
 - [Derivation: exact mean and variance of the bivariate cross
   nearest-neighbour G
   function](https://acsoupir.github.io/PermFree-NearestNeighborG/articles/derivation-bivariate.md):
+- [Derivation: exact conditional moments of the reduced-sample G
+  function](https://acsoupir.github.io/PermFree-NearestNeighborG/articles/derivation-rs.md):
 
 ### Edge corrections
 

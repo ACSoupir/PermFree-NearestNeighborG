@@ -2,6 +2,7 @@
 <url><loc>https://acsoupir.github.io/PermFree-NearestNeighborG/404.html</loc></url>
 <url><loc>https://acsoupir.github.io/PermFree-NearestNeighborG/LICENSE-text.html</loc></url>
 <url><loc>https://acsoupir.github.io/PermFree-NearestNeighborG/articles/derivation-bivariate.html</loc></url>
+<url><loc>https://acsoupir.github.io/PermFree-NearestNeighborG/articles/derivation-rs.html</loc></url>
 <url><loc>https://acsoupir.github.io/PermFree-NearestNeighborG/articles/derivation-univariate.html</loc></url>
 <url><loc>https://acsoupir.github.io/PermFree-NearestNeighborG/articles/edge-corrections.html</loc></url>
 <url><loc>https://acsoupir.github.io/PermFree-NearestNeighborG/articles/getting-started.html</loc></url>
@@ -25,7 +26,9 @@
 <url><loc>https://acsoupir.github.io/PermFree-NearestNeighborG/reference/dot-obs_col_name.html</loc></url>
 <url><loc>https://acsoupir.github.io/PermFree-NearestNeighborG/reference/dot-obs_column.html</loc></url>
 <url><loc>https://acsoupir.github.io/PermFree-NearestNeighborG/reference/dot-prepare_ppp.html</loc></url>
+<url><loc>https://acsoupir.github.io/PermFree-NearestNeighborG/reference/dot-subset_indices.html</loc></url>
 <url><loc>https://acsoupir.github.io/PermFree-NearestNeighborG/reference/dot-subset_mark.html</loc></url>
+<url><loc>https://acsoupir.github.io/PermFree-NearestNeighborG/reference/dot-summarise_sims.html</loc></url>
 <url><loc>https://acsoupir.github.io/PermFree-NearestNeighborG/reference/exact_gcross.html</loc></url>
 <url><loc>https://acsoupir.github.io/PermFree-NearestNeighborG/reference/exact_gest.html</loc></url>
 <url><loc>https://acsoupir.github.io/PermFree-NearestNeighborG/reference/index.html</loc></url>
@@ -37,6 +40,8 @@
 <url><loc>https://acsoupir.github.io/PermFree-NearestNeighborG/reference/permute_gcross.html</loc></url>
 <url><loc>https://acsoupir.github.io/PermFree-NearestNeighborG/reference/permute_gest.html</loc></url>
 <url><loc>https://acsoupir.github.io/PermFree-NearestNeighborG/reference/rs_moments_cpp.html</loc></url>
+<url><loc>https://acsoupir.github.io/PermFree-NearestNeighborG/reference/rs_observed_cross_cpp.html</loc></url>
+<url><loc>https://acsoupir.github.io/PermFree-NearestNeighborG/reference/rs_observed_uni_cpp.html</loc></url>
 <url><loc>https://acsoupir.github.io/PermFree-NearestNeighborG/reference/sim_nnG.html</loc></url>
 </urlset>
 

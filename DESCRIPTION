@@ -1,7 +1,7 @@
 Package: permfreeG
 Type: Package
 Title: Permutation-Free Exact Expectation and Variance for Nearest-Neighbour G Functions
-Version: 0.1.0
+Version: 0.1.0.9001
 Authors@R:
     c(person("Alex C.", "Soupir", email = "alex.soupir@gmail.com",
              role = c("aut", "cre")),
@@ -12,10 +12,11 @@ Authors@R:
 Description: Closed-form analytical expressions for the mean and variance of the
     sample-specific complete spatial randomness (CSR) null distribution of the
     nearest-neighbour G function, for both the univariate (Gest) and bivariate
-    cross (Gcross) statistics.  The null model permutes marks among a fixed set of
+    cross (Gcross) statistics, including exact conditional moments for the
+    univariate reduced-sample (border) correction.  The null model permutes marks among a fixed set of
     spatial locations, giving exact permutation-free CSR curves with optional edge
-    corrections, plus a fast 'Rcpp' implementation of the variance calculation and
-    an exact-by-simulation permutation fallback.
+    corrections, plus a fast, double-double 'Rcpp' implementation of the exact
+    moments and an exact-by-simulation permutation fallback.
 License: MIT + file LICENSE
 URL: https://acsoupir.github.io/PermFree-NearestNeighborG/,
     https://github.com/ACSoupir/PermFree-NearestNeighborG

@@ -32,8 +32,9 @@ The raw estimator is exactly the statistic of Theorem 1,
 \hat{G}\_{\mathrm{none}}(r) = G_S(r) = \frac{1}{n}\sum\_{p\in S} X_p,
 
 so its null mean and variance are given exactly by Theorems 1 and 2.
-This is the only fully exact combination in the package: mean **and**
-variance, for both G and G\_{ij}, with no approximation of any kind.
+Together with the univariate reduced-sample moments of section 3, this
+is a fully exact combination in the package: mean **and** variance, for
+both G and G\_{ij}, with no approximation of any kind.
 
 ## 3. Correction rs (reduced sample / border)
 
@@ -41,58 +42,113 @@ Only points farther than r from the boundary contribute:
 
 \hat{G}\_{\mathrm{rs}}(r) = \frac{Z(r)}{Y(r)}, \qquad Y(r) =
 \sum\_{p=1}^{N} u_p(r)\\\mathbf{1}\\p \in S\\, \qquad Z(r) =
-\sum\_{p=1}^{N} u_p(r)\\ X_p .
+\sum\_{p=1}^{N} u_p(r)\\ X_p ,
 
-Write \bar{u}(r) = N^{-1}\sum_p u_p(r) and a_p = 1 - T\_{N-1,n-1}(m_p).
+where X_p = \mathbf{1}\\\mathrm{nnd}\_p \le r\\ is evaluated on the
+selected subset S and u_p(r) = \mathbf{1}\\b_p \> r\\. Write U_r = \\p :
+u_p(r) = 1\\, s_u = \|U_r\|, C = N - s_u, and let A_p = \\q \ne p :
+\\x_p - x_q\\ \le r\\ be the neighbour set of p. For p \in U_r put
 
-**Mean of the denominator.** Y is a simple random sample sum, so
+a_p = \|A_p \cap (U_r \setminus \\p\\)\|, \qquad c_p = \|A_p \cap
+U_r^{c}\| ,
 
-\mathbb{E}\[Y\] = n\\\bar{u}, \qquad \mathrm{Var}(Y) =
-\frac{n(N-n)}{N-1}\\\bar{u}\\(1-\bar{u}).
+the number of neighbours of p that survive the border correction and the
+number that are censored. Define the avoidance table
 
-**Mean of the numerator.**
+T\_{B,s}(k) = \frac{\binom{B-k}{s}}{\binom{B}{s}} = \mathbb{P}(\text{a
+uniform } s\text{-subset of } B \text{ points avoids } k \text{
+designated points}),
 
-\mathbb{E}\[Z\] = \frac{n}{N}\sum\_{p=1}^{N} u_p\\ a_p .
+with T\_{B,s}(k) = 0 when k \> B - s.
 
-**Second moment of the numerator.** With c_2 = n(n-1)/\[N(N-1)\],
+**Exact distribution of Y.** S is a uniform n-subset of the N locations,
+so Y is hypergeometric:
 
-\mathbb{E}\[Z^2\] = \sum_p u_p \frac{n}{N} a_p + 2\sum\_{p\<q} u_p u_q\\
-c_2\\ g^{\mathrm{both}}\_{pq},
+P_k = \mathbb{P}(Y = k) =
+\frac{\binom{s_u}{k}\binom{C}{n-k}}{\binom{N}{n}}, \qquad k = k\_{\min},
+\dots, k\_{\max},
 
-where, exactly as in Lemma 3,
+and P\_{\mathrm{pos}} = \mathbb{P}(Y \> 0) = \sum\_{k \ge 1} P_k. The
+observed statistic is undefined when Y = 0, so the moments below are
+conditional on Y \> 0.
 
-g^{\mathrm{both}}\_{pq} = \begin{cases} 1, & \\x_p-x_q\\ \le r,\\ 1 -
-T\_{N-2,n-2}(m_p) - T\_{N-2,n-2}(m_q) + T\_{N-2,n-2}(m_p+m_q-w\_{pq}), &
-\text{otherwise}. \end{cases}
+**Conditioning on Y = k.** Given Y = k, the k selected points of U_r
+form a uniform k-subset T of U_r, and the remaining n-k selected
+locations form a uniform (n-k)-subset V of U_r^{c}, independent of T.
+For p \in U_r, conditional on p \in T, the event that p has no selected
+neighbour is the intersection of two independent avoidance events: the
+other k-1 points of T avoid the a_p surviving neighbours of p, and V
+avoids the c_p censored neighbours. Hence
 
-**Cross moment.**
+V_p(k) = T\_{s_u-1,\\k-1}(a_p)\\ T\_{C,\\n-k}(c_p), \qquad D(k) =
+\mathbb{E}\[Z \mid Y = k\] = \frac{k}{s_u}\sum\_{p \in U_r} \bigl(1 -
+V_p(k)\bigr).
 
-\mathbb{E}\[ZY\] = \sum_p u_p\frac{n}{N}a_p + 2\sum\_{p\<q}u_pu_q\\c_2\\
-g^{\mathrm{one}}\_{pq}, \qquad g^{\mathrm{one}}\_{pq} = \begin{cases} 1,
-& \\x_p-x_q\\ \le r,\\ 1 - T\_{N-2,n-2}(m_p), & \text{otherwise}.
-\end{cases}
+**Pair term.** For two retained points p, q \in U_r the probability that
+both are selected is \rho(k) = k(k-1)/\[s_u(s_u-1)\]. If \\x_p - x_q\\
+\le r then both are automatically hits, contributing the base count
+s_u(s_u-1) of ordered pairs. For the remaining (non-neighbour) ordered
+pairs, at least one of p, q must be isolated, so with X\_{pq} = \|(A_p
+\cup A_q) \cap (U_r \setminus \\p,q\\)\| and Y\_{pq} = \|(A_p \cup A_q)
+\cap U_r^{c}\|,
 
-The reason for the two cases is that, conditional on both p and q being
-marked, a hit for p is already guaranteed when the two are within r;
-otherwise at least one of p’s own neighbours must be selected. Then
+B(k) = s_u(s_u-1) - 2 A(k) + 2 W(k),
 
-\mathrm{Cov}(Z,Y) = \mathbb{E}\[ZY\] - \mathbb{E}\[Z\]\mathbb{E}\[Y\].
+where
 
-**Combining them.** The package reports the ratio of expectations as the
-null mean and a first-order (delta method) variance:
+A(k) = \sum\_{p \in U_r} (s_u - 1 - a_p)\\ T\_{s_u-2,\\k-2}(a_p)\\
+T\_{C,\\n-k}(c_p), \qquad W(k) = \sum\_{\substack{p\<q \in U_r \\
+\\x_p-x_q\\ \> r}} T\_{s_u-2,\\k-2}(X\_{pq})\\ T\_{C,\\n-k}(Y\_{pq}),
 
-\mathbb{E}\\\left\[\hat{G}\_{\mathrm{rs}}\right\] \\\approx\\
-\frac{\mu_Z}{\mu_Y},
+and therefore \mathbb{E}\[Z^2 \mid Y = k\] = D(k) + \rho(k)\\B(k).
 
-\mathrm{Var}\\\left(\hat{G}\_{\mathrm{rs}}\right) \\\approx\\
-\frac{V_Z}{\mu_Y^{2}} - \frac{2\mu_Z\\\mathrm{Cov}(Z,Y)}{\mu_Y^{3}} +
-\frac{\mu_Z^{2} V_Y}{\mu_Y^{4}},
+**Exact conditional mean and variance.** With S_1 = \sum\_{k \ge 1} P_k
+D(k)/k and S\_{2a} = \sum\_{k \ge 1} P_k D(k)/k^2,
 
-where \mu_Z = \mathbb{E}\[Z\], V_Z = \mathrm{Var}(Z) and \mu_Y, V_Y are
-the denominator moments. The first two moments of (Z, Y) are **exact**;
-only the way they are combined into a mean and variance for the ratio is
-approximate, with bias of order 1/n. Radii at which the population
-expectation \mu_Y vanishes give no estimate, and are returned as NA.
+S_2 = S\_{2a} + (P\_{\mathrm{pos}} - E_1) - \frac{2
+S\_{2b}}{s_u(s_u-1)} + \frac{2 W\_{\mathrm{tot}}}{s_u(s_u-1)},
+
+where E_1 = \sum\_{k \ge 1} P_k/k and S\_{2b}, W\_{\mathrm{tot}} are the
+same sums with A(k) and W(k) weighted by P_k (k-1)/k. The reported
+moments are
+
+\mathbb{E}\bigl\[\hat{G}\_{\mathrm{rs}} \mid Y \> 0\bigr\] =
+\frac{S_1}{P\_{\mathrm{pos}}}, \qquad
+\mathbb{E}\bigl\[\hat{G}\_{\mathrm{rs}}^2 \mid Y \> 0\bigr\] =
+\frac{S_2}{P\_{\mathrm{pos}}}, \qquad
+\mathrm{Var}\bigl(\hat{G}\_{\mathrm{rs}} \mid Y \> 0\bigr) =
+\frac{S_2}{P\_{\mathrm{pos}}} -
+\left(\frac{S_1}{P\_{\mathrm{pos}}}\right)^2 .
+
+All quantities are finite sums of binomial coefficients: the mean and
+variance are exact, with only floating-point rounding in the
+implementation. The engine evaluates them with one bucketed pair pass,
+an incremental bit-set sweep over radii, histograms of the sufficient
+statistics, and double-double accumulation. The returned object also
+stores `ppos` = P\_{\mathrm{pos}}; radii with P\_{\mathrm{pos}} = 0 have
+no defined statistic and are returned as `NA`.
+
+A complete proof of the formulas above, including the conditional
+decomposition, the pair inclusion-exclusion kernel and the reduction to
+the uncorrected curve, is in the companion vignette “Derivation: exact
+conditional moments of the reduced-sample G function”.
+
+**What the package computes.** Both the observed curve and the
+permutation reference are evaluated from the definition above at the
+requested radii, with the boundary condition b_p \> r checked pointwise
+and no histogram binning. The `rs` column returned by
+[`spatstat.explore::Gest()`](https://rdrr.io/pkg/spatstat.explore/man/Gest.html)
+is a binned version of the same estimator and can differ from this
+definition on coarse radius grids; the package therefore computes the
+reduced-sample curves itself, so that the observed value, the
+permutation reference and the exact conditional moments all refer to the
+same statistic.
+
+**Bivariate Gcross.** The cross reduced-sample statistic uses type-i
+points in U_r as the denominator and type-j neighbours, so the pair
+structure is different. Its first two moments are still used through the
+earlier ratio-of-expectations mean and delta-method variance; no exact
+conditional closed form has been derived for that correction.
 
 ## 4. Correction han (Hanisch)
 
@@ -166,12 +222,15 @@ plug-in, so no closed-form variance is reported.
 | correction | null mean | null variance | status |
 |----|----|----|----|
 | none | exact (Theorem 1 / Theorem 3) | exact (Theorem 2 / Theorem 4) | fully exact |
-| rs | ratio of exact expectations | delta method from exact moments | approximate, bias O(1/n) |
+| rs, univariate Gest | exact conditional on Y \> 0 | exact conditional on Y \> 0 | fully exact (conditional); P(Y\>0) reported |
+| rs, bivariate Gcross | ratio of exact expectations | delta method from exact moments | approximate, bias O(1/n) |
 | han | plug-in of exact bin expectations | not available | mean-field; permutation for variance |
 | km | plug-in of exact bin expectations | not available | mean-field; permutation for variance |
 
-The package records this in the returned object: exact is TRUE only for
-correction = “none” with method = “exact”.
+The package records this in the returned object: `exact` is `TRUE` for
+`correction = "none"` with `method = "exact"`, and for the univariate
+`correction = "rs"`; it is `FALSE` for bivariate `rs`, for `han`/`km`,
+and for `method = "approx"`.
 
 ## 7. Practical guidance
 
@@ -182,17 +241,22 @@ correction = “none” with method = “exact”.
   example by passing a spatstat ppp object with an explicit observation
   window.
 - The reduced-sample estimator is undefined for radii larger than the
-  largest b_p; those rows are returned as NA.
+  largest b_p; those rows are returned as `NA` and `ppos` is zero there.
+  For intermediate radii with 0 \< P(Y\>0) \< 1 the reported mean and
+  variance are conditional on the estimator being defined, which is the
+  relevant target for the observed curve.
 - The Hanisch curve is undefined once the eroded window has zero area,
   and those rows are NA as well.
-- If a null band is required for han or km, use permute_gest with the
-  same correction.
+- If a null band is required for bivariate Gcross, han or km, use
+  permute_gest with the same correction.
 
 ## 8. Numerical check: rs against exhaustive enumeration
 
 With an explicit unit-square window, every marked subset can be
-enumerated for a small pattern and compared with the closed-form
-reduced-sample moments.
+enumerated for a small pattern and the exact conditional moments
+compared with the enumeration. The script below computes the conditional
+sample moments over the subsets with Y \> 0, and the fraction of defined
+subsets, which should equal `ppos`.
 
 ``` r
 
@@ -220,25 +284,32 @@ for (j in seq_len(ncol(ci))) {
     } else NA_real_
   }
 }
-ok <- colSums(!is.na(est)) == ncol(ci)
-res <- as.data.frame(exact_gest(pp, radii = radii, marks_i = "A",
-                                correction = "rs"))
+ppos_enum <- colMeans(!is.na(est))
+enum_mean <- colMeans(est, na.rm = TRUE)
+enum_var <- apply(est, 2, function(z) {
+  m <- mean(z, na.rm = TRUE)
+  mean((z - m)^2, na.rm = TRUE)
+})
+res <- exact_gest(pp, radii = radii, marks_i = "A", correction = "rs")
+ok <- ppos_enum > 0
 data.frame(r = radii[ok],
-           enumerated_mean = colMeans(est[, ok, drop = FALSE]),
-           exact_rs_mean   = res$csr_mean[ok],
-           enumerated_var  = apply(est[, ok, drop = FALSE], 2,
-                                   function(z) mean((z - mean(z))^2)),
-           delta_var       = res$csr_var[ok])
-#>      r enumerated_mean exact_rs_mean enumerated_var  delta_var
-#> 1 0.00       0.0000000     0.0000000     0.00000000 0.00000000
-#> 2 0.05       0.1250000     0.1250000     0.05312500 0.05721726
-#> 3 0.10       0.2416667     0.2416667     0.07582341 0.08085813
-#> 4 0.15       0.1809524     0.1785714     0.07148904 0.07238737
+           enumerated_mean = enum_mean[ok],
+           exact_rs_mean   = as.data.frame(res)$csr_mean[ok],
+           enumerated_var  = enum_var[ok],
+           exact_rs_var    = as.data.frame(res)$csr_var[ok])
+#>      r enumerated_mean exact_rs_mean enumerated_var exact_rs_var
+#> 1 0.00       0.0000000     0.0000000     0.00000000   0.00000000
+#> 2 0.05       0.1250000     0.1250000     0.05312500   0.05312500
+#> 3 0.10       0.2416667     0.2416667     0.07582341   0.07582341
+#> 4 0.15       0.1809524     0.1809524     0.07148904   0.07148904
+#> 5 0.20       0.3910256     0.3910256     0.21023997   0.21023997
+#> 6 0.25       0.5192308     0.5192308     0.20892505   0.20892505
+#> 7 0.30       0.7142857     0.7142857     0.20408163   0.20408163
 ```
 
-The ratio of expectations reproduces the enumerated mean to within a
-fraction of a percent, and the delta-method variance is close to but not
-identical with the enumerated variance, as expected.
+The agreement is at floating-point precision, because both sides
+evaluate the same conditional closed form; only subsets with Y = 0 are
+excluded, and the fraction excluded is exactly `1 - ppos`.
 
 ## 9. Numerical check: han and km against permutation
 

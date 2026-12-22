@@ -206,7 +206,7 @@ c(max_mean_error     = max(abs(res$csr_mean - colMeans(Gsim))),
                                apply(Gsim, 2,
                                      function(z) mean((z - mean(z))^2)))))
 #>     max_mean_error max_variance_error 
-#>       5.273559e-16       2.220446e-16
+#>       0.000000e+00       1.474515e-16
 ```
 
 Again the errors are pure floating-point round-off.

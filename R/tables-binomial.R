@@ -5,9 +5,11 @@
 #   T_{B,s}(k) = choose(B - k, s) / choose(B, s),   k = 0, ..., B
 #
 # which is the probability that a uniformly chosen s-subset of a set of size B
-# avoids k designated elements.  Evaluating it from a precomputed table (once per
-# analysis) instead of one lchoose() call per point pair is the single biggest
-# speed-up over the original implementation.
+# avoids k designated elements.  It is built from the exact multiplicative
+# recurrence T(0) = 1, T(k + 1) = T(k) (B - k - s) / (B - k) instead of
+# exp(lchoose(B - k, s) - lchoose(B, s)): the recurrence has no large
+# log-factorial terms (for N in the thousands lgamma-based tables carry about
+# 1e-11 relative error, which the moment calculation then amplifies).
 
 #' Log binomial coefficient in log space
 #'
@@ -33,11 +35,15 @@ avoid_table <- function(B, s) {
   B <- as.integer(B)
   s <- as.integer(s)
   stopifnot(length(B) == 1L, length(s) == 1L, B >= 0L)
-  k <- 0:B
-  out <- numeric(length(k))
-  ok <- (B - k) >= s & s >= 0L
-  if (any(ok)) {
-    out[ok] <- exp(lchoose(B - k[ok], s) - lchoose(B, s))
+  out <- numeric(B + 1L)
+  if (s < 0L || B < s) return(out)   # all-zero table, as before
+  out[1L] <- 1.0
+  if (B >= 1L) {
+    for (k in seq_len(B)) {
+      # T[k] (1-based: out[k + 1]) from T[k - 1] (out[k])
+      if (B - (k - 1L) < s) break
+      out[k + 1L] <- out[k] * (B - (k - 1L) - s) / (B - (k - 1L))
+    }
   }
   out
 }

@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">permfreeG</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.0.9001</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -96,8 +96,9 @@ mark the points that are still “at risk” at radius <span class="math inline"
   = \frac{1}{n}\sum_{p\in S} X_p,
 </span></p>
 <p>so its null mean and variance are given exactly by Theorems 1 and 2.
-This is the only fully exact combination in the package: mean
-<strong>and</strong> variance, for both <span class="math inline">G</span> and <span class="math inline">G_{ij}</span>, with no approximation of any
+Together with the univariate reduced-sample moments of section 3, this
+is a fully exact combination in the package: mean <strong>and</strong>
+variance, for both <span class="math inline">G</span> and <span class="math inline">G_{ij}</span>, with no approximation of any
 kind.</p>
 </div>
 <div class="section level2">
@@ -108,73 +109,116 @@ boundary contribute:</p>
 <p><span class="math display">
 \hat{G}_{\mathrm{rs}}(r) = \frac{Z(r)}{Y(r)}, \qquad
   Y(r) = \sum_{p=1}^{N} u_p(r)\,\mathbf{1}\{p \in S\}, \qquad
-  Z(r) = \sum_{p=1}^{N} u_p(r)\, X_p .
+  Z(r) = \sum_{p=1}^{N} u_p(r)\, X_p ,
 </span></p>
-<p>Write <span class="math inline">\bar{u}(r) = N^{-1}\sum_p
-u_p(r)</span> and <span class="math inline">a_p = 1 -
-T_{N-1,n-1}(m_p)</span>.</p>
-<p><strong>Mean of the denominator.</strong> <span class="math inline">Y</span> is a simple random sample sum, so</p>
+<p>where <span class="math inline">X_p = \mathbf{1}\{\mathrm{nnd}_p \le
+r\}</span> is evaluated on the selected subset <span class="math inline">S</span> and <span class="math inline">u_p(r) =
+\mathbf{1}\{b_p &gt; r\}</span>. Write <span class="math inline">U_r =
+\{p : u_p(r) = 1\}</span>, <span class="math inline">s_u = |U_r|</span>,
+<span class="math inline">C = N - s_u</span>, and let <span class="math inline">A_p = \{q \ne p : \|x_p - x_q\| \le r\}</span> be
+the neighbour set of <span class="math inline">p</span>. For <span class="math inline">p \in U_r</span> put</p>
 <p><span class="math display">
-\mathbb{E}[Y] = n\,\bar{u}, \qquad
-  \mathrm{Var}(Y) = \frac{n(N-n)}{N-1}\,\bar{u}\,(1-\bar{u}).
+a_p = |A_p \cap (U_r \setminus \{p\})|, \qquad
+c_p = |A_p \cap U_r^{c}| ,
 </span></p>
-<p><strong>Mean of the numerator.</strong></p>
+<p>the number of neighbours of <span class="math inline">p</span> that
+survive the border correction and the number that are censored. Define
+the avoidance table</p>
 <p><span class="math display">
-\mathbb{E}[Z] = \frac{n}{N}\sum_{p=1}^{N} u_p\, a_p .
+T_{B,s}(k) = \frac{\binom{B-k}{s}}{\binom{B}{s}}
+  = \mathbb{P}(\text{a uniform } s\text{-subset of } B
+                 \text{ points avoids } k \text{ designated points}),
 </span></p>
-<p><strong>Second moment of the numerator.</strong> With <span class="math inline">c_2 = n(n-1)/[N(N-1)]</span>,</p>
+<p>with <span class="math inline">T_{B,s}(k) = 0</span> when <span class="math inline">k &gt; B - s</span>.</p>
+<p><strong>Exact distribution of <span class="math inline">Y</span>.</strong> <span class="math inline">S</span> is a uniform <span class="math inline">n</span>-subset of the <span class="math inline">N</span> locations, so <span class="math inline">Y</span> is hypergeometric:</p>
 <p><span class="math display">
-\mathbb{E}[Z^2] = \sum_p u_p \frac{n}{N} a_p
-  + 2\sum_{p&lt;q} u_p u_q\, c_2\,
-    g^{\mathrm{both}}_{pq},
+P_k = \mathbb{P}(Y = k) =
+  \frac{\binom{s_u}{k}\binom{C}{n-k}}{\binom{N}{n}},
+\qquad k = k_{\min}, \dots, k_{\max},
 </span></p>
-<p>where, exactly as in Lemma 3,</p>
+<p>and <span class="math inline">P_{\mathrm{pos}} = \mathbb{P}(Y &gt; 0)
+= \sum_{k \ge 1} P_k</span>. The observed statistic is undefined when
+<span class="math inline">Y = 0</span>, so the moments below are
+conditional on <span class="math inline">Y &gt; 0</span>.</p>
+<p><strong>Conditioning on <span class="math inline">Y =
+k</span>.</strong> Given <span class="math inline">Y = k</span>, the
+<span class="math inline">k</span> selected points of <span class="math inline">U_r</span> form a uniform <span class="math inline">k</span>-subset <span class="math inline">T</span>
+of <span class="math inline">U_r</span>, and the remaining <span class="math inline">n-k</span> selected locations form a uniform <span class="math inline">(n-k)</span>-subset <span class="math inline">V</span> of <span class="math inline">U_r^{c}</span>, independent of <span class="math inline">T</span>. For <span class="math inline">p \in
+U_r</span>, conditional on <span class="math inline">p \in T</span>, the
+event that <span class="math inline">p</span> has no selected neighbour
+is the intersection of two independent avoidance events: the other <span class="math inline">k-1</span> points of <span class="math inline">T</span> avoid the <span class="math inline">a_p</span> surviving neighbours of <span class="math inline">p</span>, and <span class="math inline">V</span>
+avoids the <span class="math inline">c_p</span> censored neighbours.
+Hence</p>
 <p><span class="math display">
-g^{\mathrm{both}}_{pq} =
-\begin{cases}
-1, &amp; \|x_p-x_q\| \le r,\\
-1 - T_{N-2,n-2}(m_p) - T_{N-2,n-2}(m_q)
-  + T_{N-2,n-2}(m_p+m_q-w_{pq}), &amp; \text{otherwise}.
-\end{cases}
+V_p(k) = T_{s_u-1,\,k-1}(a_p)\; T_{C,\,n-k}(c_p), \qquad
+D(k) = \mathbb{E}[Z \mid Y = k]
+     = \frac{k}{s_u}\sum_{p \in U_r} \bigl(1 - V_p(k)\bigr).
 </span></p>
-<p><strong>Cross moment.</strong></p>
+<p><strong>Pair term.</strong> For two retained points <span class="math inline">p, q \in U_r</span> the probability that both are
+selected is <span class="math inline">\rho(k) =
+k(k-1)/[s_u(s_u-1)]</span>. If <span class="math inline">\|x_p - x_q\|
+\le r</span> then both are automatically hits, contributing the base
+count <span class="math inline">s_u(s_u-1)</span> of ordered pairs. For
+the remaining (non-neighbour) ordered pairs, at least one of <span class="math inline">p, q</span> must be isolated, so with <span class="math inline">X_{pq} = |(A_p \cup A_q) \cap (U_r \setminus
+\{p,q\})|</span> and <span class="math inline">Y_{pq} = |(A_p \cup A_q)
+\cap U_r^{c}|</span>,</p>
 <p><span class="math display">
-\mathbb{E}[ZY] = \sum_p u_p\frac{n}{N}a_p
-  + 2\sum_{p&lt;q}u_pu_q\,c_2\,
-    g^{\mathrm{one}}_{pq}, \qquad
-  g^{\mathrm{one}}_{pq} =
-\begin{cases}
-1, &amp; \|x_p-x_q\| \le r,\\
-1 - T_{N-2,n-2}(m_p), &amp; \text{otherwise}.
-\end{cases}
+B(k) = s_u(s_u-1) - 2 A(k) + 2 W(k),
 </span></p>
-<p>The reason for the two cases is that, conditional on both <span class="math inline">p</span> and <span class="math inline">q</span>
-being marked, a hit for <span class="math inline">p</span> is already
-guaranteed when the two are within <span class="math inline">r</span>;
-otherwise at least one of <span class="math inline">p</span>’s own
-neighbours must be selected. Then</p>
+<p>where</p>
 <p><span class="math display">
-\mathrm{Cov}(Z,Y) = \mathbb{E}[ZY] - \mathbb{E}[Z]\mathbb{E}[Y].
+A(k) = \sum_{p \in U_r} (s_u - 1 - a_p)\,
+        T_{s_u-2,\,k-2}(a_p)\; T_{C,\,n-k}(c_p),
+\qquad
+W(k) = \sum_{\substack{p&lt;q \in U_r \\ \|x_p-x_q\| &gt; r}}
+        T_{s_u-2,\,k-2}(X_{pq})\; T_{C,\,n-k}(Y_{pq}),
 </span></p>
-<p><strong>Combining them.</strong> The package reports the ratio of
-expectations as the null mean and a first-order (delta method)
-variance:</p>
+<p>and therefore <span class="math inline">\mathbb{E}[Z^2 \mid Y = k] =
+D(k) + \rho(k)\,B(k)</span>.</p>
+<p><strong>Exact conditional mean and variance.</strong> With <span class="math inline">S_1 = \sum_{k \ge 1} P_k D(k)/k</span> and <span class="math inline">S_{2a} = \sum_{k \ge 1} P_k D(k)/k^2</span>,</p>
 <p><span class="math display">
-\mathbb{E}\!\left[\hat{G}_{\mathrm{rs}}\right] \;\approx\;
-  \frac{\mu_Z}{\mu_Y},
+S_2 = S_{2a} + (P_{\mathrm{pos}} - E_1)
+      - \frac{2 S_{2b}}{s_u(s_u-1)} + \frac{2
+W_{\mathrm{tot}}}{s_u(s_u-1)},
 </span></p>
+<p>where <span class="math inline">E_1 = \sum_{k \ge 1} P_k/k</span> and
+<span class="math inline">S_{2b}</span>, <span class="math inline">W_{\mathrm{tot}}</span> are the same sums with <span class="math inline">A(k)</span> and <span class="math inline">W(k)</span> weighted by <span class="math inline">P_k (k-1)/k</span>. The reported moments are</p>
 <p><span class="math display">
-\mathrm{Var}\!\left(\hat{G}_{\mathrm{rs}}\right) \;\approx\;
-  \frac{V_Z}{\mu_Y^{2}}
-  - \frac{2\mu_Z\,\mathrm{Cov}(Z,Y)}{\mu_Y^{3}}
-  + \frac{\mu_Z^{2} V_Y}{\mu_Y^{4}},
+\mathbb{E}\bigl[\hat{G}_{\mathrm{rs}} \mid Y &gt; 0\bigr]
+  = \frac{S_1}{P_{\mathrm{pos}}}, \qquad
+\mathbb{E}\bigl[\hat{G}_{\mathrm{rs}}^2 \mid Y &gt; 0\bigr]
+  = \frac{S_2}{P_{\mathrm{pos}}}, \qquad
+\mathrm{Var}\bigl(\hat{G}_{\mathrm{rs}} \mid Y &gt; 0\bigr)
+  = \frac{S_2}{P_{\mathrm{pos}}}
+    - \left(\frac{S_1}{P_{\mathrm{pos}}}\right)^2 .
 </span></p>
-<p>where <span class="math inline">\mu_Z = \mathbb{E}[Z]</span>, <span class="math inline">V_Z = \mathrm{Var}(Z)</span> and <span class="math inline">\mu_Y, V_Y</span> are the denominator moments. The
-first two moments of <span class="math inline">(Z, Y)</span> are
-<strong>exact</strong>; only the way they are combined into a mean and
-variance for the ratio is approximate, with bias of order <span class="math inline">1/n</span>. Radii at which the population
-expectation <span class="math inline">\mu_Y</span> vanishes give no
-estimate, and are returned as NA.</p>
+<p>All quantities are finite sums of binomial coefficients: the mean and
+variance are exact, with only floating-point rounding in the
+implementation. The engine evaluates them with one bucketed pair pass,
+an incremental bit-set sweep over radii, histograms of the sufficient
+statistics, and double-double accumulation. The returned object also
+stores <code>ppos</code> <span class="math inline">=
+P_{\mathrm{pos}}</span>; radii with <span class="math inline">P_{\mathrm{pos}} = 0</span> have no defined
+statistic and are returned as <code>NA</code>.</p>
+<p>A complete proof of the formulas above, including the conditional
+decomposition, the pair inclusion-exclusion kernel and the reduction to
+the uncorrected curve, is in the companion vignette “Derivation: exact
+conditional moments of the reduced-sample G function”.</p>
+<p><strong>What the package computes.</strong> Both the observed curve
+and the permutation reference are evaluated from the definition above at
+the requested radii, with the boundary condition <span class="math inline">b_p &gt; r</span> checked pointwise and no histogram
+binning. The <code>rs</code> column returned by
+<code><a href="https://rdrr.io/pkg/spatstat.explore/man/Gest.html" class="external-link">spatstat.explore::Gest()</a></code> is a binned version of the same
+estimator and can differ from this definition on coarse radius grids;
+the package therefore computes the reduced-sample curves itself, so that
+the observed value, the permutation reference and the exact conditional
+moments all refer to the same statistic.</p>
+<p><strong>Bivariate Gcross.</strong> The cross reduced-sample statistic
+uses type-i points in <span class="math inline">U_r</span> as the
+denominator and type-j neighbours, so the pair structure is different.
+Its first two moments are still used through the earlier
+ratio-of-expectations mean and delta-method variance; no exact
+conditional closed form has been derived for that correction.</p>
 </div>
 <div class="section level2">
 <h2 id="correction-han-hanisch">4. Correction han (Hanisch)<a class="anchor" aria-label="anchor" href="#correction-han-hanisch"></a>
@@ -253,10 +297,10 @@ is reported.</p>
 </h2>
 <table class="table">
 <colgroup>
-<col width="13%">
-<col width="38%">
-<col width="39%">
-<col width="8%">
+<col width="26%">
+<col width="23%">
+<col width="32%">
+<col width="17%">
 </colgroup>
 <thead><tr class="header">
 <th>correction</th>
@@ -272,18 +316,27 @@ is reported.</p>
 <td>fully exact</td>
 </tr>
 <tr class="even">
-<td>rs</td>
-<td>ratio of exact expectations</td>
-<td>delta method from exact moments</td>
-<td>approximate, bias O(1/n)</td>
+<td>rs, univariate Gest</td>
+<td>exact conditional on <span class="math inline">Y &gt; 0</span>
+</td>
+<td>exact conditional on <span class="math inline">Y &gt; 0</span>
+</td>
+<td>fully exact (conditional); <span class="math inline">P(Y&gt;0)</span> reported</td>
 </tr>
 <tr class="odd">
+<td>rs, bivariate Gcross</td>
+<td>ratio of exact expectations</td>
+<td>delta method from exact moments</td>
+<td>approximate, bias <span class="math inline">O(1/n)</span>
+</td>
+</tr>
+<tr class="even">
 <td>han</td>
 <td>plug-in of exact bin expectations</td>
 <td>not available</td>
 <td>mean-field; permutation for variance</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>km</td>
 <td>plug-in of exact bin expectations</td>
 <td>not available</td>
@@ -291,8 +344,12 @@ is reported.</p>
 </tr>
 </tbody>
 </table>
-<p>The package records this in the returned object: exact is TRUE only
-for correction = “none” with method = “exact”.</p>
+<p>The package records this in the returned object: <code>exact</code>
+is <code>TRUE</code> for <code>correction = "none"</code> with
+<code>method = "exact"</code>, and for the univariate
+<code>correction = "rs"</code>; it is <code>FALSE</code> for bivariate
+<code>rs</code>, for <code>han</code>/<code>km</code>, and for
+<code>method = "approx"</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="practical-guidance">7. Practical guidance<a class="anchor" aria-label="anchor" href="#practical-guidance"></a>
@@ -306,19 +363,25 @@ supplies a meaningful window, for example by passing a spatstat ppp
 object with an explicit observation window.</li>
 <li>The reduced-sample estimator is undefined for radii larger than the
 largest <span class="math inline">b_p</span>; those rows are returned as
-NA.</li>
+<code>NA</code> and <code>ppos</code> is zero there. For intermediate
+radii with <span class="math inline">0 &lt; P(Y&gt;0) &lt; 1</span> the
+reported mean and variance are conditional on the estimator being
+defined, which is the relevant target for the observed curve.</li>
 <li>The Hanisch curve is undefined once the eroded window has zero area,
 and those rows are NA as well.</li>
-<li>If a null band is required for han or km, use permute_gest with the
-same correction.</li>
+<li>If a null band is required for bivariate Gcross, han or km, use
+permute_gest with the same correction.</li>
 </ul>
 </div>
 <div class="section level2">
 <h2 id="numerical-check-rs-against-exhaustive-enumeration">8. Numerical check: rs against exhaustive enumeration<a class="anchor" aria-label="anchor" href="#numerical-check-rs-against-exhaustive-enumeration"></a>
 </h2>
 <p>With an explicit unit-square window, every marked subset can be
-enumerated for a small pattern and compared with the closed-form
-reduced-sample moments.</p>
+enumerated for a small pattern and the exact conditional moments
+compared with the enumeration. The script below computes the conditional
+sample moments over the subsets with <span class="math inline">Y &gt;
+0</span>, and the fraction of defined subsets, which should equal
+<code>ppos</code>.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">suppressPackageStartupMessages</a></span><span class="op">(</span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://acsoupir.github.io/PermFree-NearestNeighborG/">permfreeG</a></span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span></span>
@@ -344,23 +407,30 @@ reduced-sample moments.</p>
 <span>    <span class="op">}</span> <span class="kw">else</span> <span class="cn">NA_real_</span></span>
 <span>  <span class="op">}</span></span>
 <span><span class="op">}</span></span>
-<span><span class="va">ok</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colSums</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">est</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">ncol</a></span><span class="op">(</span><span class="va">ci</span><span class="op">)</span></span>
-<span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="../reference/exact_gest.html">exact_gest</a></span><span class="op">(</span><span class="va">pp</span>, radii <span class="op">=</span> <span class="va">radii</span>, marks_i <span class="op">=</span> <span class="st">"A"</span>,</span>
-<span>                                correction <span class="op">=</span> <span class="st">"rs"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">ppos_enum</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">est</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">enum_mean</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="va">est</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">enum_var</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">est</span>, <span class="fl">2</span>, <span class="kw">function</span><span class="op">(</span><span class="va">z</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">z</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="op">(</span><span class="va">z</span> <span class="op">-</span> <span class="va">m</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/exact_gest.html">exact_gest</a></span><span class="op">(</span><span class="va">pp</span>, radii <span class="op">=</span> <span class="va">radii</span>, marks_i <span class="op">=</span> <span class="st">"A"</span>, correction <span class="op">=</span> <span class="st">"rs"</span><span class="op">)</span></span>
+<span><span class="va">ok</span> <span class="op">&lt;-</span> <span class="va">ppos_enum</span> <span class="op">&gt;</span> <span class="fl">0</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>r <span class="op">=</span> <span class="va">radii</span><span class="op">[</span><span class="va">ok</span><span class="op">]</span>,</span>
-<span>           enumerated_mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="va">est</span><span class="op">[</span>, <span class="va">ok</span>, drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>           exact_rs_mean   <span class="op">=</span> <span class="va">res</span><span class="op">$</span><span class="va">csr_mean</span><span class="op">[</span><span class="va">ok</span><span class="op">]</span>,</span>
-<span>           enumerated_var  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">est</span><span class="op">[</span>, <span class="va">ok</span>, drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span>, <span class="fl">2</span>,</span>
-<span>                                   <span class="kw">function</span><span class="op">(</span><span class="va">z</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="op">(</span><span class="va">z</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">z</span><span class="op">)</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>           delta_var       <span class="op">=</span> <span class="va">res</span><span class="op">$</span><span class="va">csr_var</span><span class="op">[</span><span class="va">ok</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      r enumerated_mean exact_rs_mean enumerated_var  delta_var</span></span>
-<span><span class="co">#&gt; 1 0.00       0.0000000     0.0000000     0.00000000 0.00000000</span></span>
-<span><span class="co">#&gt; 2 0.05       0.1250000     0.1250000     0.05312500 0.05721726</span></span>
-<span><span class="co">#&gt; 3 0.10       0.2416667     0.2416667     0.07582341 0.08085813</span></span>
-<span><span class="co">#&gt; 4 0.15       0.1809524     0.1785714     0.07148904 0.07238737</span></span></code></pre></div>
-<p>The ratio of expectations reproduces the enumerated mean to within a
-fraction of a percent, and the delta-method variance is close to but not
-identical with the enumerated variance, as expected.</p>
+<span>           enumerated_mean <span class="op">=</span> <span class="va">enum_mean</span><span class="op">[</span><span class="va">ok</span><span class="op">]</span>,</span>
+<span>           exact_rs_mean   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span><span class="op">$</span><span class="va">csr_mean</span><span class="op">[</span><span class="va">ok</span><span class="op">]</span>,</span>
+<span>           enumerated_var  <span class="op">=</span> <span class="va">enum_var</span><span class="op">[</span><span class="va">ok</span><span class="op">]</span>,</span>
+<span>           exact_rs_var    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span><span class="op">$</span><span class="va">csr_var</span><span class="op">[</span><span class="va">ok</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="co">#&gt;      r enumerated_mean exact_rs_mean enumerated_var exact_rs_var</span></span>
+<span><span class="co">#&gt; 1 0.00       0.0000000     0.0000000     0.00000000   0.00000000</span></span>
+<span><span class="co">#&gt; 2 0.05       0.1250000     0.1250000     0.05312500   0.05312500</span></span>
+<span><span class="co">#&gt; 3 0.10       0.2416667     0.2416667     0.07582341   0.07582341</span></span>
+<span><span class="co">#&gt; 4 0.15       0.1809524     0.1809524     0.07148904   0.07148904</span></span>
+<span><span class="co">#&gt; 5 0.20       0.3910256     0.3910256     0.21023997   0.21023997</span></span>
+<span><span class="co">#&gt; 6 0.25       0.5192308     0.5192308     0.20892505   0.20892505</span></span>
+<span><span class="co">#&gt; 7 0.30       0.7142857     0.7142857     0.20408163   0.20408163</span></span></code></pre></div>
+<p>The agreement is at floating-point precision, because both sides
+evaluate the same conditional closed form; only subsets with <span class="math inline">Y = 0</span> are excluded, and the fraction excluded
+is exactly <code>1 - ppos</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="numerical-check-han-and-km-against-permutation">9. Numerical check: han and km against permutation<a class="anchor" aria-label="anchor" href="#numerical-check-han-and-km-against-permutation"></a>

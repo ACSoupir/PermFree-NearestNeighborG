@@ -6,6 +6,10 @@
 ^_pkgdown\.yml$
 ^\.DS_Store$
 ^\.gitignore$
+^TESTING$
+^formal$
+^permfreeG\.Rcheck$
+^permfreeG_.*\.tar\.gz$
 ^.*\.Rproj$
 ^\.Rproj\.user$
 ^2025\..*\.pdf$

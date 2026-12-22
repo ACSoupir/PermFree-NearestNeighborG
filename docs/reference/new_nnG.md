@@ -13,7 +13,8 @@ new_nnG(
   N,
   n_i = NA_integer_,
   n_j = NA_integer_,
-  statistic = "Gest"
+  statistic = "Gest",
+  ppos = NULL
 )
 ```
 
@@ -39,6 +40,11 @@ new_nnG(
 - statistic:
 
   `"Gest"` or `"Gcross"`.
+
+- ppos:
+
+  Optional vector \\P(Y \> 0)\\ for the univariate reduced-sample
+  correction.
 
 ## Value
 
