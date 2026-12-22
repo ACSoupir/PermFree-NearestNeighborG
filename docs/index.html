@@ -133,7 +133,8 @@ exact_gcross(data, radii = radii, mark_col = "m", marks_i = "A",
 <tr>
 <td>
 <code>rs</code>, bivariate Gcross</td>
-<td>ratio of exact expectations</td>
+<td>exact conditional on <code>Y &gt; 0</code>
+</td>
 <td>delta method from exact moments</td>
 </tr>
 <tr>
@@ -152,7 +153,7 @@ exact_gcross(data, radii = radii, mark_col = "m", marks_i = "A",
 </tr>
 </tbody>
 </table>
-<p>The raw curve and the univariate reduced-sample curve are fully exact (the latter conditional on the estimator being defined, with <code>P(Y&gt;0)</code> returned). The bivariate reduced sample, Hanisch and Kaplan-Meier curves are labelled as approximate in the returned object, and their approximations are stated in the edge-corrections vignette.</p>
+<p>The raw curve and the univariate reduced-sample curve are fully exact (the latter conditional on the estimator being defined, with <code>P(Y&gt;0)</code> returned). The bivariate reduced-sample mean is exact as well, but its variance is a delta-method approximation. The bivariate reduced-sample variance and the Hanisch and Kaplan-Meier curves are labelled as approximate in the returned object, and their approximations are stated in the edge-corrections vignette.</p>
 <p>For <code>correction = "rs"</code> the observed and permutation curves are evaluated from the continuous reduced-sample definition at the requested radii (boundary distance above <code>r</code>, selected neighbour distance at most <code>r</code>), so <code>obs</code>, <code>csr_mean</code> and <code><a href="reference/permute_gest.html">permute_gest()</a></code> all refer to the same statistic. This is not spatstat’s histogram-binned <code>rs</code> column, which can differ on coarse grids.</p>
 </div>
 <div class="section level2">

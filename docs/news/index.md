@@ -2,6 +2,20 @@
 
 ## permfreeG (development version)
 
+- The bivariate Gcross reduced-sample (`correction = "rs"`) null mean is
+  now the **exact** conditional mean `E[Z/Y | Y > 0]`, replacing the
+  ratio of expectations `E[Z]/E[Y]`, and `P(Y > 0)` is returned as
+  `ppos`. The proof reorders the disjoint labelling (type-j first) so
+  that the conditional problem reduces to a single hypergeometric sum
+  with the closed form `E[1/(1+K)]` for hypergeometric `K`; it matches
+  exhaustive enumeration to ~1e-14 and takes about 1.6 s for N = 2268,
+  n_i = 430, n_j = 300 at 151 radii. The variance remains the
+  delta-method approximation (use
+  [`permute_gcross()`](https://acsoupir.github.io/PermFree-NearestNeighborG/reference/permute_gcross.md)
+  for an exact variance), so the object is still marked `exact = FALSE`.
+  New vignette: “Derivation: exact mean of the bivariate reduced-sample
+  cross G”.
+
 - The observed and permutation reduced-sample (`correction = "rs"`)
   curves now use the continuous definition at the requested radii, with
   the boundary distance compared pointwise (`b_p > r`), instead of

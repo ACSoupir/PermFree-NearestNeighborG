@@ -43,8 +43,8 @@ new_nnG(
 
 - ppos:
 
-  Optional vector \\P(Y \> 0)\\ for the univariate reduced-sample
-  correction.
+  Optional vector \\P(Y \> 0)\\ for the reduced-sample correction
+  (univariate and bivariate).
 
 ## Value
 

@@ -12,6 +12,8 @@ Complete proofs; no code required.
   function](https://acsoupir.github.io/PermFree-NearestNeighborG/articles/derivation-bivariate.md):
 - [Derivation: exact conditional moments of the reduced-sample G
   function](https://acsoupir.github.io/PermFree-NearestNeighborG/articles/derivation-rs.md):
+- [Derivation: exact mean of the bivariate reduced-sample cross
+  G](https://acsoupir.github.io/PermFree-NearestNeighborG/articles/derivation-rs-cross.md):
 
 ### Edge corrections
 

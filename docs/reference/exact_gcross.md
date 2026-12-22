@@ -80,10 +80,12 @@ An object of class `nnG` (see \[exact_gest()\]).
 
 For the univariate reduction (equal marks) the exact conditional
 reduced-sample moments of \[exact_gest()\] are used. For a genuine
-bivariate cross the `correction = "rs"` option still uses the
-ratio-of-expectations mean and delta-method variance: no exact
-conditional closed form has been derived for the bivariate reduced
-sample.
+bivariate cross with `correction = "rs"` the null mean \\E\[Z/Y \mid Y
+\> 0\]\\ is exact (see the vignette "Derivation: exact mean of the
+bivariate reduced-sample cross G"), \\P(Y \> 0)\\ is returned as `ppos`,
+and the variance is the delta-method approximation, so the object is
+marked `exact = FALSE`. Use \[permute_gcross()\] when an exact
+(simulation-based) variance is needed.
 
 For `correction = "rs"` the observed and permutation curves are
 evaluated from the continuous cross reduced-sample definition: \\Y(r)\\

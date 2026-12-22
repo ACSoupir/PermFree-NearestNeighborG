@@ -109,6 +109,9 @@ Not exported; used inside the package and by the test suite.
   [`permfreeG-package`](https://acsoupir.github.io/PermFree-NearestNeighborG/reference/permfreeG-package.md)
   : permfreeG: Permutation-Free Exact Nearest-Neighbour G CSR
 
+- [`rs_cross_exact_mean_cpp()`](https://acsoupir.github.io/PermFree-NearestNeighborG/reference/rs_cross_exact_mean_cpp.md)
+  : Exact CSR mean of the bivariate reduced-sample cross G
+
 - [`rs_moments_cpp()`](https://acsoupir.github.io/PermFree-NearestNeighborG/reference/rs_moments_cpp.md)
   : Reduced-sample (border) CSR moments
 

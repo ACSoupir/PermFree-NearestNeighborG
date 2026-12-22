@@ -82,15 +82,17 @@ plot(res)
 |----|----|----|
 | `none` (raw) | exact | **exact** |
 | `rs` (border / reduced sample), univariate | exact conditional on `Y > 0` | **exact conditional on `Y > 0`** |
-| `rs`, bivariate Gcross | ratio of exact expectations | delta method from exact moments |
+| `rs`, bivariate Gcross | exact conditional on `Y > 0` | delta method from exact moments |
 | `han` (Hanisch) | mean-field using exact expected bin counts | not available; use [`permute_gest()`](https://acsoupir.github.io/PermFree-NearestNeighborG/reference/permute_gest.md) |
 | `km` (Kaplan-Meier) | mean-field using exact expected bin counts | not available; use [`permute_gest()`](https://acsoupir.github.io/PermFree-NearestNeighborG/reference/permute_gest.md) |
 
 The raw curve and the univariate reduced-sample curve are fully exact
 (the latter conditional on the estimator being defined, with `P(Y>0)`
-returned). The bivariate reduced sample, Hanisch and Kaplan-Meier curves
-are labelled as approximate in the returned object, and their
-approximations are stated in the edge-corrections vignette.
+returned). The bivariate reduced-sample mean is exact as well, but its
+variance is a delta-method approximation. The bivariate reduced-sample
+variance and the Hanisch and Kaplan-Meier curves are labelled as
+approximate in the returned object, and their approximations are stated
+in the edge-corrections vignette.
 
 For `correction = "rs"` the observed and permutation curves are
 evaluated from the continuous reduced-sample definition at the requested
@@ -282,6 +284,9 @@ Not exported; used inside the package and by the test suite.
   [`permfreeG-package`](https://acsoupir.github.io/PermFree-NearestNeighborG/reference/permfreeG-package.md)
   : permfreeG: Permutation-Free Exact Nearest-Neighbour G CSR
 
+- [`rs_cross_exact_mean_cpp()`](https://acsoupir.github.io/PermFree-NearestNeighborG/reference/rs_cross_exact_mean_cpp.md)
+  : Exact CSR mean of the bivariate reduced-sample cross G
+
 - [`rs_moments_cpp()`](https://acsoupir.github.io/PermFree-NearestNeighborG/reference/rs_moments_cpp.md)
   : Reduced-sample (border) CSR moments
 
@@ -305,6 +310,8 @@ Complete proofs; no code required.
   function](https://acsoupir.github.io/PermFree-NearestNeighborG/articles/derivation-bivariate.md):
 - [Derivation: exact conditional moments of the reduced-sample G
   function](https://acsoupir.github.io/PermFree-NearestNeighborG/articles/derivation-rs.md):
+- [Derivation: exact mean of the bivariate reduced-sample cross
+  G](https://acsoupir.github.io/PermFree-NearestNeighborG/articles/derivation-rs-cross.md):
 
 ### Edge corrections
 
